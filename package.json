@@ -1,0 +1,15 @@
+{
+  "name": "schedule-app-monorepo",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build -w shared --if-present && npm run build -w web",
+    "emulators": "npm run emulators -w web"
+  }
+}

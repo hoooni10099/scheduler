@@ -1,0 +1,65 @@
+import { formatInTimeZone } from "date-fns-tz";
+
+export const TIME_ZONE = "Asia/Seoul";
+
+/** Instant -> "YYYY-MM-DD" in KST, independent of the host's local timezone. */
+export function toKSTDateString(instant: Date): string {
+  return formatInTimeZone(instant, TIME_ZONE, "yyyy-MM-dd");
+}
+
+/** Today's calendar date in KST, as "YYYY-MM-DD". */
+export function todayKST(now: Date = new Date()): string {
+  return toKSTDateString(now);
+}
+
+function parseDateString(dateStr: string): { y: number; m: number; d: number } {
+  const parts = dateStr.split("-");
+  return { y: Number(parts[0]), m: Number(parts[1]), d: Number(parts[2]) };
+}
+
+/**
+ * Pure calendar-date arithmetic (no timezone involved): both inputs are
+ * already KST calendar dates, so we only need UTC epoch-day math to avoid
+ * any dependency on the host process's local timezone.
+ */
+function toEpochDay(dateStr: string): number {
+  const { y, m, d } = parseDateString(dateStr);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function epochDayToDateString(epochDay: number): string {
+  const date = new Date(epochDay * 86_400_000);
+  return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`;
+}
+
+/** Number of days from `fromDateStr` to `toDateStr` (positive if `to` is later). */
+export function diffInDays(fromDateStr: string, toDateStr: string): number {
+  return toEpochDay(toDateStr) - toEpochDay(fromDateStr);
+}
+
+/** Adds (or subtracts, for negative `days`) whole days to a "YYYY-MM-DD" string. */
+export function addDaysToDateString(dateStr: string, days: number): string {
+  return epochDayToDateString(toEpochDay(dateStr) + days);
+}
+
+/** 0 = Sunday ... 6 = Saturday, for a "YYYY-MM-DD" calendar date. */
+export function weekdayOf(dateStr: string): number {
+  const { y, m, d } = parseDateString(dateStr);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+/** Monday of the week containing `dateStr` (ISO week start). */
+export function startOfWeekMonday(dateStr: string): string {
+  const dow = weekdayOf(dateStr);
+  const offsetFromMonday = (dow + 6) % 7;
+  return addDaysToDateString(dateStr, -offsetFromMonday);
+}
+
+/** The KST calendar date an event falls on: start date for both all-day and timed events. */
+export function eventDateKST(event: { start: Date }): string {
+  return toKSTDateString(event.start);
+}
