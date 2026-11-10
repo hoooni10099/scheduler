@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard", -apple-system, "Segoe UI", system-ui, Roboto, sans-serif;
+
+  /* PRD 4: 개인 = 파랑, 업무 = 초록 */
+  --color-category-personal: #2563eb;
+  --color-category-personal-bg: #dbeafe;
+  --color-category-work: #16a34a;
+  --color-category-work-bg: #dcfce7;
+
+  /* PRD 4: D-day 배지 색 — 카테고리 색과 겹치지 않게 */
+  --color-dday-today: #dc2626;
+  --color-dday-d1: #f97316;
+  --color-dday-d23: #eab308;
+  --color-dday-tracked: #9ca3af;
+  --color-overdue: #dc2626;
+
+  --color-today-circle: #2563eb;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #111827;
+  font-family: var(--font-sans);
+}
