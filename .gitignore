@@ -1,0 +1,27 @@
+# unrelated existing projects in this folder, not part of this repo's scope
+/mail_automation/
+/n8n-mail-automation/
+/schedule-app/
+
+# dependencies
+node_modules/
+
+# build output
+dist/
+functions/lib/
+
+# env / secrets
+.env
+.env.local
+*.local
+
+# firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+
+# editor/OS
+.DS_Store
+*.log
