@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { CalendarApi } from "@fullcalendar/core";
-import type { EventDoc } from "@schedule-app/shared";
+import { toKSTDateString, type EventDoc } from "@schedule-app/shared";
 import { TopBar } from "../components/layout/TopBar";
 import { Sidebar } from "../components/layout/Sidebar";
+import { TodoPanel } from "../components/layout/TodoPanel";
 import { CalendarView, type CalendarViewMode } from "../components/calendar/CalendarView";
 import { EventModal } from "../components/event/EventModal";
 import { EventPopover } from "../components/event/EventPopover";
@@ -17,7 +18,7 @@ type ModalState =
 
 export function MainScreen() {
   const { events } = useEvents();
-  const { todos } = useTodos();
+  const { todos, scheduleOnCalendar, moveScheduled, resizeScheduled, unschedule, setDueDateOnly, toggleDone } = useTodos();
 
   const [calendarApi, setCalendarApi] = useState<CalendarApi | null>(null);
   const [view, setView] = useState<CalendarViewMode>("dayGridMonth");
@@ -61,6 +62,7 @@ export function MainScreen() {
         <main className="min-w-0 flex-1 p-3">
           <CalendarView
             events={events}
+            todos={todos}
             view={view}
             onApiReady={setCalendarApi}
             onTitleChange={setTitle}
@@ -69,8 +71,20 @@ export function MainScreen() {
               const event = events.find((e) => e.id === eventId);
               if (event) setModal({ type: "view", event });
             }}
+            onExternalTodoDrop={(todoId, date, allDay) => {
+              if (allDay) void setDueDateOnly(todoId, toKSTDateString(date));
+              else void scheduleOnCalendar(todoId, date);
+            }}
+            onTodoMove={(todoId, newStart) => {
+              const todo = todos.find((t) => t.id === todoId);
+              if (todo) void moveScheduled(todo, newStart);
+            }}
+            onTodoResize={(todoId, newEnd) => void resizeScheduled(todoId, newEnd)}
+            onToggleTodoDone={(todoId, done) => void toggleDone(todoId, done)}
+            onUnscheduleTodo={(todoId) => void unschedule(todoId)}
           />
         </main>
+        <TodoPanel events={events} />
       </div>
 
       {modal?.type === "create" && (

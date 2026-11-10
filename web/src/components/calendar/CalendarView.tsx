@@ -1,21 +1,28 @@
 import dayGridPlugin from "@fullcalendar/daygrid";
-import interactionPlugin from "@fullcalendar/interaction";
+import interactionPlugin, { type DropArg } from "@fullcalendar/interaction";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
-import type { CalendarApi, DateSelectArg, EventClickArg } from "@fullcalendar/core";
+import type { CalendarApi, DateSelectArg, EventClickArg, EventDropArg } from "@fullcalendar/core";
+import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { useEffect, useRef } from "react";
-import { getEventDdayBadge, isPastEvent, todayKST, type EventDoc } from "@schedule-app/shared";
+import { getEventDdayBadge, isPastEvent, todayKST, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { matchesCategoryFilter, useCategoryFilter } from "../../context/CategoryFilterContext";
 
 export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridDay";
 
 interface CalendarViewProps {
   events: EventDoc[];
+  todos: TodoDoc[];
   view: CalendarViewMode;
   onApiReady: (api: CalendarApi) => void;
   onTitleChange: (title: string) => void;
   onDateClick: (dateStr: string, hasTime: boolean) => void;
   onEventClick: (eventId: string) => void;
+  onExternalTodoDrop: (todoId: string, date: Date, allDay: boolean) => void;
+  onTodoMove: (todoId: string, newStart: Date) => void;
+  onTodoResize: (todoId: string, newEnd: Date) => void;
+  onToggleTodoDone: (todoId: string, done: boolean) => void;
+  onUnscheduleTodo: (todoId: string) => void;
 }
 
 const CATEGORY_BG = {
@@ -23,7 +30,22 @@ const CATEGORY_BG = {
   work: "var(--color-category-work)",
 } as const;
 
-export function CalendarView({ events, view, onApiReady, onTitleChange, onDateClick, onEventClick }: CalendarViewProps) {
+const TODO_FC_ID_PREFIX = "todo-";
+
+export function CalendarView({
+  events,
+  todos,
+  view,
+  onApiReady,
+  onTitleChange,
+  onDateClick,
+  onEventClick,
+  onExternalTodoDrop,
+  onTodoMove,
+  onTodoResize,
+  onToggleTodoDone,
+  onUnscheduleTodo,
+}: CalendarViewProps) {
   const { filter } = useCategoryFilter();
   const calendarRef = useRef<FullCalendar | null>(null);
 
@@ -38,7 +60,8 @@ export function CalendarView({ events, view, onApiReady, onTitleChange, onDateCl
   }, [view]);
 
   const today = todayKST();
-  const fcEvents = events
+
+  const eventFcItems = events
     .filter((e) => matchesCategoryFilter(filter, e.category))
     .map((e) => {
       const badge = getEventDdayBadge(e, today);
@@ -49,12 +72,30 @@ export function CalendarView({ events, view, onApiReady, onTitleChange, onDateCl
         start: e.start,
         end: e.allDay ? new Date(e.start.getTime() + 24 * 60 * 60 * 1000) : e.end,
         allDay: e.allDay,
+        editable: false,
         backgroundColor: CATEGORY_BG[e.category],
         borderColor: badge && (badge.stage === "dday" || badge.stage === "d1") ? "#dc2626" : CATEGORY_BG[e.category],
         classNames: past ? ["opacity-60"] : [],
-        extendedProps: { ddayLabel: badge?.label },
+        extendedProps: { kind: "event" as const, ddayLabel: badge?.label },
       };
     });
+
+  const todoFcItems = todos
+    .filter((t) => matchesCategoryFilter(filter, t.category) && t.scheduledStart && t.scheduledEnd)
+    .map((t) => ({
+      id: `${TODO_FC_ID_PREFIX}${t.id}`,
+      title: t.title,
+      start: t.scheduledStart!,
+      end: t.scheduledEnd!,
+      allDay: false,
+      editable: true,
+      durationEditable: true,
+      backgroundColor: "#fff",
+      borderColor: CATEGORY_BG[t.category],
+      textColor: "#374151",
+      classNames: ["todo-chip", "border-dashed"],
+      extendedProps: { kind: "todo" as const, todoId: t.id, done: t.done },
+    }));
 
   return (
     <FullCalendar
@@ -63,20 +104,63 @@ export function CalendarView({ events, view, onApiReady, onTitleChange, onDateCl
       initialView={view}
       headerToolbar={false}
       height="100%"
-      events={fcEvents}
+      snapDuration="00:15:00"
+      events={[...eventFcItems, ...todoFcItems]}
       datesSet={(arg) => onTitleChange(arg.view.title)}
       dateClick={(arg) => onDateClick(arg.dateStr, !arg.allDay)}
-      eventClick={(arg: EventClickArg) => onEventClick(arg.event.id)}
+      eventClick={(arg: EventClickArg) => {
+        if (arg.event.extendedProps.kind === "todo") return; // handled via checkbox/unschedule buttons
+        onEventClick(arg.event.id);
+      }}
       select={(arg: DateSelectArg) => onDateClick(arg.startStr, !arg.allDay)}
       selectable
-      eventContent={(arg) => (
-        <div className="flex items-center gap-1 truncate px-0.5 text-xs">
-          {arg.event.extendedProps.ddayLabel && (
-            <span className="font-bold">{arg.event.extendedProps.ddayLabel}</span>
-          )}
-          <span className="truncate">{arg.event.title}</span>
-        </div>
-      )}
+      drop={(arg: DropArg) => {
+        const todoId = arg.draggedEl.dataset.todoId;
+        if (todoId) onExternalTodoDrop(todoId, arg.date, arg.allDay);
+      }}
+      eventDrop={(arg: EventDropArg) => {
+        if (arg.event.extendedProps.kind === "todo" && arg.event.start) {
+          onTodoMove(arg.event.extendedProps.todoId as string, arg.event.start);
+        }
+      }}
+      eventResize={(arg: EventResizeDoneArg) => {
+        if (arg.event.extendedProps.kind === "todo" && arg.event.end) {
+          onTodoResize(arg.event.extendedProps.todoId as string, arg.event.end);
+        }
+      }}
+      eventContent={(arg) => {
+        if (arg.event.extendedProps.kind === "todo") {
+          const todoId = arg.event.extendedProps.todoId as string;
+          const done = arg.event.extendedProps.done as boolean;
+          return (
+            <div className="flex items-center gap-1 truncate px-0.5 text-xs">
+              <input
+                type="checkbox"
+                checked={done}
+                onClick={(e) => e.stopPropagation()}
+                onChange={(e) => onToggleTodoDone(todoId, e.target.checked)}
+              />
+              <span className={done ? "truncate line-through" : "truncate"}>{arg.event.title}</span>
+              <button
+                type="button"
+                className="ml-auto text-gray-400"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onUnscheduleTodo(todoId);
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          );
+        }
+        return (
+          <div className="flex items-center gap-1 truncate px-0.5 text-xs">
+            {arg.event.extendedProps.ddayLabel && <span className="font-bold">{arg.event.extendedProps.ddayLabel}</span>}
+            <span className="truncate">{arg.event.title}</span>
+          </div>
+        );
+      }}
     />
   );
 }
