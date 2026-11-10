@@ -63,3 +63,17 @@ export function startOfWeekMonday(dateStr: string): string {
 export function eventDateKST(event: { start: Date }): string {
   return toKSTDateString(event.start);
 }
+
+/**
+ * Converts a KST wall-clock date + "HH:mm" time (as typed into a form,
+ * meant literally as Asia/Seoul time) into the instant it represents, with
+ * no dependency on the host browser's local timezone. KST has a fixed
+ * UTC+9 offset year-round (no DST), so this is just a 9-hour shift.
+ */
+export function kstWallTimeToInstant(dateStr: string, timeStr: string): Date {
+  const { y, m, d } = parseDateString(dateStr);
+  const timeParts = timeStr.split(":");
+  const hh = Number(timeParts[0]);
+  const mm = Number(timeParts[1]);
+  return new Date(Date.UTC(y, m - 1, d, hh - 9, mm));
+}

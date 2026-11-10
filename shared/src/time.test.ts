@@ -1,7 +1,8 @@
-import { describe, expect, it, afterEach } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   addDaysToDateString,
   diffInDays,
+  kstWallTimeToInstant,
   startOfWeekMonday,
   toKSTDateString,
   todayKST,
@@ -60,5 +61,18 @@ describe("weekdayOf / startOfWeekMonday", () => {
     expect(startOfWeekMonday("2026-11-15")).toBe("2026-11-09"); // Sunday -> previous Monday
     expect(startOfWeekMonday("2026-11-09")).toBe("2026-11-09"); // Monday -> itself
     expect(startOfWeekMonday("2026-11-11")).toBe("2026-11-09"); // Wednesday
+  });
+});
+
+describe("kstWallTimeToInstant", () => {
+  it("treats the date+time as KST wall-clock regardless of host timezone", () => {
+    // 2026-11-10 10:00 KST == 2026-11-10 01:00 UTC
+    expect(kstWallTimeToInstant("2026-11-10", "10:00").toISOString()).toBe("2026-11-10T01:00:00.000Z");
+    expect(toKSTDateString(kstWallTimeToInstant("2026-11-10", "10:00"))).toBe("2026-11-10");
+  });
+
+  it("rolls over to the correct UTC day for early KST hours", () => {
+    // 2026-11-10 03:00 KST == 2026-11-09 18:00 UTC
+    expect(kstWallTimeToInstant("2026-11-10", "03:00").toISOString()).toBe("2026-11-09T18:00:00.000Z");
   });
 });

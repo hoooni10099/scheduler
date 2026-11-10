@@ -1,0 +1,175 @@
+import { useState } from "react";
+import {
+  computePrepDueDate,
+  kstWallTimeToInstant,
+  toKSTDateString,
+  todayKST,
+  type Category,
+  type EventDoc,
+  type TodoDoc,
+} from "@schedule-app/shared";
+import { Modal } from "../common/Modal";
+import { PrepTodoList, type DraftPrepTodo } from "./PrepTodoList";
+import { useEvents } from "../../hooks/useEvents";
+import { useTodos } from "../../hooks/useTodos";
+
+interface EventModalProps {
+  onClose: () => void;
+  /** Present when editing an existing event; absent when creating a new one. */
+  event?: EventDoc;
+  /** Prep todos already linked to `event` (ignored when creating). */
+  linkedPrepTodos?: TodoDoc[];
+  /** Pre-filled date for a new event, from clicking a calendar cell. */
+  initialDateStr?: string;
+}
+
+function formatKSTTime(date: Date): string {
+  // formatInTimeZone would also work; Intl keeps this file free of an extra import.
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Seoul",
+  }).format(date);
+}
+
+export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateStr }: EventModalProps) {
+  const { addEvent, editEvent } = useEvents();
+  const { addTodo, toggleDone, removeTodo } = useTodos();
+
+  const [title, setTitle] = useState(event?.title ?? "");
+  const [date, setDate] = useState(() =>
+    event ? toKSTDateString(event.start) : (initialDateStr ?? todayKST()),
+  );
+  const [allDay, setAllDay] = useState(event?.allDay ?? true);
+  const [startTime, setStartTime] = useState(event && !event.allDay ? formatKSTTime(event.start) : "09:00");
+  const [endTime, setEndTime] = useState(event && !event.allDay ? formatKSTTime(event.end) : "10:00");
+  const [category, setCategory] = useState<Category>(event?.category ?? "personal");
+  const [memo, setMemo] = useState(event?.memo ?? "");
+  const [trackDday, setTrackDday] = useState(event?.trackDday ?? false);
+  const [saving, setSaving] = useState(false);
+
+  const [prepDrafts, setPrepDrafts] = useState<DraftPrepTodo[]>([]);
+  const [removedExistingIds, setRemovedExistingIds] = useState<Set<string>>(new Set());
+
+  const visibleExisting = linkedPrepTodos.filter((t) => !removedExistingIds.has(t.id));
+
+  async function handleSave() {
+    if (!title.trim()) return;
+    setSaving(true);
+    try {
+      const start = allDay ? kstWallTimeToInstant(date, "00:00") : kstWallTimeToInstant(date, startTime);
+      const end = allDay ? kstWallTimeToInstant(date, "00:00") : kstWallTimeToInstant(date, endTime);
+
+      const input = { title: title.trim(), category, allDay, start, end, memo, trackDday, recurrence: null };
+
+      const eventId = event ? event.id : await addEvent(input);
+      if (event) await editEvent(event.id, input);
+
+      for (const id of removedExistingIds) {
+        await removeTodo(id);
+      }
+      for (const draft of prepDrafts) {
+        await addTodo({
+          title: draft.title,
+          category,
+          dueDate: computePrepDueDate(date, draft.offsetDays),
+          done: false,
+          priority: "normal",
+          order: 0,
+          memo: "",
+          scheduledStart: null,
+          scheduledEnd: null,
+          linkedEventId: eventId,
+          offsetDays: draft.offsetDays,
+        });
+      }
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal
+      title={event ? "일정 수정" : "일정 추가"}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" onClick={onClose} className="rounded border border-gray-300 px-3 py-1.5 text-sm">
+            취소
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void handleSave()}
+            className="rounded bg-gray-900 px-3 py-1.5 text-sm text-white disabled:opacity-50"
+          >
+            저장
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="제목"
+          className="w-full rounded border border-gray-300 px-2 py-1.5 text-sm"
+          autoFocus
+        />
+
+        <div className="flex items-center gap-3">
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded border border-gray-300 px-2 py-1.5 text-sm" />
+          <label className="flex items-center gap-1.5 text-sm text-gray-600">
+            <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
+            종일
+          </label>
+        </div>
+
+        {!allDay && (
+          <div className="flex items-center gap-2">
+            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="rounded border border-gray-300 px-2 py-1.5 text-sm" />
+            <span className="text-gray-400">~</span>
+            <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="rounded border border-gray-300 px-2 py-1.5 text-sm" />
+          </div>
+        )}
+
+        <div className="flex items-center gap-4 text-sm">
+          <label className="flex items-center gap-1.5">
+            <input type="radio" name="category" checked={category === "personal"} onChange={() => setCategory("personal")} />
+            개인
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input type="radio" name="category" checked={category === "work"} onChange={() => setCategory("work")} />
+            업무
+          </label>
+          <label className="ml-auto flex items-center gap-1.5 text-gray-600">
+            <input type="checkbox" checked={trackDday} onChange={(e) => setTrackDday(e.target.checked)} />
+            D-day 추적
+          </label>
+        </div>
+
+        <textarea
+          value={memo}
+          onChange={(e) => setMemo(e.target.value)}
+          placeholder="메모"
+          rows={2}
+          className="w-full rounded border border-gray-300 px-2 py-1.5 text-sm"
+        />
+
+        <div className="border-t border-gray-100 pt-3">
+          <PrepTodoList
+            existing={visibleExisting.map((t) => ({ id: t.id, title: t.title, offsetDays: t.offsetDays ?? 0, done: t.done }))}
+            drafts={prepDrafts}
+            onAddDraft={(d) => setPrepDrafts((prev) => [...prev, d])}
+            onRemoveDraft={(key) => setPrepDrafts((prev) => prev.filter((d) => d.key !== key))}
+            onToggleExisting={(id, done) => void toggleDone(id, done)}
+            onRemoveExisting={(id) => setRemovedExistingIds((prev) => new Set(prev).add(id))}
+          />
+        </div>
+      </div>
+    </Modal>
+  );
+}
