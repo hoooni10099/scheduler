@@ -11,6 +11,8 @@ import { useIsMobile } from "../../hooks/useMediaQuery";
 
 interface TodoPanelProps {
   events: EventDoc[];
+  /** PRD 4: 768px 미만에서는 하단 탭 안에 전체 너비로 표시. */
+  mobile?: boolean;
 }
 
 function matchesFilter(todo: TodoDoc, filterValue: TodoFilter, today: string, weekStart: string, weekEnd: string): boolean {
@@ -20,7 +22,7 @@ function matchesFilter(todo: TodoDoc, filterValue: TodoFilter, today: string, we
   return true; // 'all'
 }
 
-export function TodoPanel({ events }: TodoPanelProps) {
+export function TodoPanel({ events, mobile }: TodoPanelProps) {
   const { todos, toggleDone, removeTodo, scheduleOnCalendar, unschedule } = useTodos();
   const { filter: categoryFilter } = useCategoryFilter();
   const [filter, setFilter] = useState<TodoFilter>("today");
@@ -54,7 +56,13 @@ export function TodoPanel({ events }: TodoPanelProps) {
   }
 
   return (
-    <aside className="flex w-80 flex-none flex-col gap-3 overflow-y-auto border-l border-gray-200 p-3">
+    <aside
+      className={
+        mobile
+          ? "flex w-full flex-1 flex-col gap-3 overflow-y-auto p-3"
+          : "flex w-80 flex-none flex-col gap-3 overflow-y-auto border-l border-gray-200 p-3"
+      }
+    >
       <RoutineTodayPanel />
       <AddTodoForm />
       <TodoFilterTabs value={filter} onChange={setFilter} />

@@ -4,11 +4,13 @@ import { toKSTDateString, type EventDoc } from "@schedule-app/shared";
 import { TopBar } from "../components/layout/TopBar";
 import { Sidebar } from "../components/layout/Sidebar";
 import { TodoPanel } from "../components/layout/TodoPanel";
+import { MobileTabBar, type MobileTab } from "../components/layout/MobileTabBar";
 import { CalendarView, type CalendarViewMode } from "../components/calendar/CalendarView";
 import { EventModal } from "../components/event/EventModal";
 import { EventPopover } from "../components/event/EventPopover";
 import { useEvents } from "../hooks/useEvents";
 import { useTodos } from "../hooks/useTodos";
+import { useIsMobile } from "../hooks/useMediaQuery";
 
 type ModalState =
   | { type: "create"; dateStr?: string }
@@ -24,6 +26,8 @@ export function MainScreen() {
   const [view, setView] = useState<CalendarViewMode>("dayGridMonth");
   const [title, setTitle] = useState("");
   const [modal, setModal] = useState<ModalState>(null);
+  const isMobile = useIsMobile();
+  const [mobileTab, setMobileTab] = useState<MobileTab>("calendar");
 
   function handleViewChange(nextView: CalendarViewMode) {
     setView(nextView);
@@ -48,44 +52,51 @@ export function MainScreen() {
         onNext={() => calendarApi?.next()}
         onViewChange={handleViewChange}
       />
-      <div className="flex min-h-0 flex-1">
-        <Sidebar
-          events={events}
-          todos={todos}
-          onCreateClick={() => setModal({ type: "create" })}
-          onSelectDate={handleSelectDate}
-          onSelectEvent={(eventId) => {
-            const event = events.find((e) => e.id === eventId);
-            if (event) setModal({ type: "view", event });
-          }}
-        />
-        <main className="min-w-0 flex-1 p-3">
-          <CalendarView
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        {(!isMobile || mobileTab === "upcoming") && (
+          <Sidebar
             events={events}
             todos={todos}
-            view={view}
-            onApiReady={setCalendarApi}
-            onTitleChange={setTitle}
-            onDateClick={(dateStr) => setModal({ type: "create", dateStr })}
-            onEventClick={(eventId) => {
+            mobile={isMobile}
+            onCreateClick={() => setModal({ type: "create" })}
+            onSelectDate={handleSelectDate}
+            onSelectEvent={(eventId) => {
               const event = events.find((e) => e.id === eventId);
               if (event) setModal({ type: "view", event });
             }}
-            onExternalTodoDrop={(todoId, date, allDay) => {
-              if (allDay) void setDueDateOnly(todoId, toKSTDateString(date));
-              else void scheduleOnCalendar(todoId, date);
-            }}
-            onTodoMove={(todoId, newStart) => {
-              const todo = todos.find((t) => t.id === todoId);
-              if (todo) void moveScheduled(todo, newStart);
-            }}
-            onTodoResize={(todoId, newEnd) => void resizeScheduled(todoId, newEnd)}
-            onToggleTodoDone={(todoId, done) => void toggleDone(todoId, done)}
-            onUnscheduleTodo={(todoId) => void unschedule(todoId)}
           />
-        </main>
-        <TodoPanel events={events} />
+        )}
+        {(!isMobile || mobileTab === "calendar") && (
+          <main className="min-w-0 flex-1 p-3">
+            <CalendarView
+              events={events}
+              todos={todos}
+              view={view}
+              onApiReady={setCalendarApi}
+              onTitleChange={setTitle}
+              onDateClick={(dateStr) => setModal({ type: "create", dateStr })}
+              onEventClick={(eventId) => {
+                const event = events.find((e) => e.id === eventId);
+                if (event) setModal({ type: "view", event });
+              }}
+              onExternalTodoDrop={(todoId, date, allDay) => {
+                if (allDay) void setDueDateOnly(todoId, toKSTDateString(date));
+                else void scheduleOnCalendar(todoId, date);
+              }}
+              onTodoMove={(todoId, newStart) => {
+                const todo = todos.find((t) => t.id === todoId);
+                if (todo) void moveScheduled(todo, newStart);
+              }}
+              onTodoResize={(todoId, newEnd) => void resizeScheduled(todoId, newEnd)}
+              onToggleTodoDone={(todoId, done) => void toggleDone(todoId, done)}
+              onUnscheduleTodo={(todoId) => void unschedule(todoId)}
+            />
+          </main>
+        )}
+        {(!isMobile || mobileTab === "todo") && <TodoPanel events={events} mobile={isMobile} />}
       </div>
+
+      {isMobile && <MobileTabBar value={mobileTab} onChange={setMobileTab} />}
 
       {modal?.type === "create" && (
         <EventModal initialDateStr={modal.dateStr} onClose={() => setModal(null)} />

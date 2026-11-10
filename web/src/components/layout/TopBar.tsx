@@ -19,8 +19,8 @@ interface TopBarProps {
 
 export function TopBar({ title, view, onToday, onPrev, onNext, onViewChange }: TopBarProps) {
   return (
-    <header className="flex h-14 flex-none items-center gap-3 border-b border-gray-200 px-4">
-      <span className="text-base font-semibold text-gray-900">스케줄 관리</span>
+    <header className="flex h-auto min-h-14 flex-none flex-wrap items-center gap-2 border-b border-gray-200 px-3 py-2 md:gap-3 md:px-4">
+      <span className="hidden text-base font-semibold text-gray-900 sm:inline">스케줄 관리</span>
 
       <button type="button" onClick={onToday} className="rounded border border-gray-300 px-2.5 py-1 text-sm hover:bg-gray-50">
         오늘
@@ -35,7 +35,7 @@ export function TopBar({ title, view, onToday, onPrev, onNext, onViewChange }: T
       </div>
       <h1 className="text-sm font-medium text-gray-700">{title}</h1>
 
-      <div className="ml-auto flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 md:ml-auto md:gap-3">
         <CategoryTabs />
         <div className="flex items-center gap-1 rounded-md bg-gray-100 p-0.5">
           {(Object.keys(VIEW_LABEL) as CalendarViewMode[]).map((v) => (
