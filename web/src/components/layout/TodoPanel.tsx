@@ -4,6 +4,7 @@ import { addDaysToDateString, startOfWeekMonday, todayKST, type EventDoc, type T
 import { AddTodoForm } from "../todo/AddTodoForm";
 import { TodoFilterTabs, type TodoFilter } from "../todo/TodoFilterTabs";
 import { TodoItem } from "../todo/TodoItem";
+import { RoutineTodayPanel } from "../routine/RoutineTodayPanel";
 import { useCategoryFilter, matchesCategoryFilter } from "../../context/CategoryFilterContext";
 import { useTodos } from "../../hooks/useTodos";
 import { useIsMobile } from "../../hooks/useMediaQuery";
@@ -54,6 +55,7 @@ export function TodoPanel({ events }: TodoPanelProps) {
 
   return (
     <aside className="flex w-80 flex-none flex-col gap-3 overflow-y-auto border-l border-gray-200 p-3">
+      <RoutineTodayPanel />
       <AddTodoForm />
       <TodoFilterTabs value={filter} onChange={setFilter} />
 
