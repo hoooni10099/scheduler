@@ -2,7 +2,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { type DropArg } from "@fullcalendar/interaction";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
-import type { CalendarApi, DateSelectArg, EventClickArg, EventDropArg } from "@fullcalendar/core";
+import type { CalendarApi, DateSelectArg, EventApi, EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { useEffect, useRef } from "react";
 import { getEventDdayBadge, isPastEvent, kstWallTimeToInstant, type EventDoc, type TodoDoc } from "@schedule-app/shared";
@@ -25,6 +25,19 @@ interface CalendarViewProps {
   onToggleTodoDone: (todoId: string, done: boolean) => void;
   onUnscheduleTodo: (todoId: string) => void;
   onClearTodoDueDate: (todoId: string) => void;
+  /** CAL-08: drag-moved or resized in week/day view. */
+  onEventChange: (eventId: string, newStart: Date, newEnd: Date) => void;
+}
+
+/**
+ * Reads an (possibly moved/resized) FullCalendar event back into our stored
+ * start/end convention: `end` is inclusive (the last day) for all-day
+ * events, one day before FullCalendar's own exclusive end.
+ */
+function toStoredEventTimes(fcEvent: EventApi): { start: Date; end: Date } {
+  const start = fcEvent.start!;
+  const end = fcEvent.allDay ? new Date(fcEvent.end!.getTime() - 24 * 60 * 60 * 1000) : fcEvent.end!;
+  return { start, end };
 }
 
 const CATEGORY_BG = {
@@ -48,6 +61,7 @@ export function CalendarView({
   onToggleTodoDone,
   onUnscheduleTodo,
   onClearTodoDueDate,
+  onEventChange,
 }: CalendarViewProps) {
   const { filter } = useCategoryFilter();
   const calendarRef = useRef<FullCalendar | null>(null);
@@ -63,6 +77,9 @@ export function CalendarView({
   }, [view]);
 
   const today = useToday();
+  // CAL-08: drag-to-move / resize is week·day view only, not month view
+  // (which uses click-to-open-the-modal for editing, per CAL-03/04).
+  const eventsEditable = view !== "dayGridMonth";
 
   const eventFcItems = events
     .filter((e) => matchesCategoryFilter(filter, e.category))
@@ -79,7 +96,8 @@ export function CalendarView({
         // ("1박2일") as a continuous bar instead of clamping it to one day.
         end: e.allDay ? new Date(e.end.getTime() + 24 * 60 * 60 * 1000) : e.end,
         allDay: e.allDay,
-        editable: false,
+        editable: eventsEditable,
+        durationEditable: eventsEditable,
         backgroundColor: CATEGORY_BG[e.category],
         borderColor: badge && (badge.stage === "dday" || badge.stage === "d1") ? "#dc2626" : CATEGORY_BG[e.category],
         classNames: past ? ["opacity-60"] : [],
@@ -150,11 +168,17 @@ export function CalendarView({
       eventDrop={(arg: EventDropArg) => {
         if (arg.event.extendedProps.kind === "todo" && arg.event.start) {
           onTodoMove(arg.event.extendedProps.todoId as string, arg.event.start);
+        } else if (arg.event.extendedProps.kind === "event") {
+          const { start, end } = toStoredEventTimes(arg.event);
+          onEventChange(arg.event.id, start, end);
         }
       }}
       eventResize={(arg: EventResizeDoneArg) => {
         if (arg.event.extendedProps.kind === "todo" && arg.event.end) {
           onTodoResize(arg.event.extendedProps.todoId as string, arg.event.end);
+        } else if (arg.event.extendedProps.kind === "event") {
+          const { start, end } = toStoredEventTimes(arg.event);
+          onEventChange(arg.event.id, start, end);
         }
       }}
       eventContent={(arg) => {

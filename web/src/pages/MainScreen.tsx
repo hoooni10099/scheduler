@@ -19,7 +19,7 @@ type ModalState =
   | null;
 
 export function MainScreen() {
-  const { events } = useEvents();
+  const { events, editEvent } = useEvents();
   const { todos, scheduleOnCalendar, moveScheduled, resizeScheduled, unschedule, setDueDateOnly, clearDueDate, toggleDone } =
     useTodos();
 
@@ -92,6 +92,7 @@ export function MainScreen() {
               onToggleTodoDone={(todoId, done) => void toggleDone(todoId, done)}
               onUnscheduleTodo={(todoId) => void unschedule(todoId)}
               onClearTodoDueDate={(todoId) => void clearDueDate(todoId)}
+              onEventChange={(eventId, newStart, newEnd) => void editEvent(eventId, { start: newStart, end: newEnd })}
             />
           </main>
         )}
