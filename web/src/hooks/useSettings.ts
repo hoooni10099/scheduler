@@ -1,5 +1,5 @@
-import { useAuth } from "../context/AuthContext";
-import { useAppData } from "../context/DataContext";
+import { useAuth } from "../context/useAuth";
+import { useAppData } from "../context/useAppData";
 import { setNotifyEnabled, setNotifySendWhenEmpty, setWeeklyEnabled } from "../data/settingsRepo";
 
 export function useSettings() {

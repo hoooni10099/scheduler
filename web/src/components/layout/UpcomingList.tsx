@@ -1,5 +1,5 @@
 import { diffInDays, eventDateKST, getEventDdayBadge, todayKST, type EventDoc, type TodoDoc } from "@schedule-app/shared";
-import { matchesCategoryFilter, useCategoryFilter } from "../../context/CategoryFilterContext";
+import { matchesCategoryFilter, useCategoryFilter } from "../../context/useCategoryFilter";
 import { DdayBadge } from "../common/DdayBadge";
 
 interface UpcomingListProps {

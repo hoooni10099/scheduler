@@ -1,4 +1,4 @@
-import { matchesCategoryFilter, useCategoryFilter } from "../../context/CategoryFilterContext";
+import { matchesCategoryFilter, useCategoryFilter } from "../../context/useCategoryFilter";
 import { useRoutines } from "../../hooks/useRoutines";
 
 const CATEGORY_DOT = {

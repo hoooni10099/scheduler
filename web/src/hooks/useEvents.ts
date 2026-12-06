@@ -1,6 +1,6 @@
 import { toKSTDateString, type EventDoc } from "@schedule-app/shared";
-import { useAuth } from "../context/AuthContext";
-import { useAppData } from "../context/DataContext";
+import { useAuth } from "../context/useAuth";
+import { useAppData } from "../context/useAppData";
 import { createEvent, type EventInput, updateEvent as updateEventRecord } from "../data/eventsRepo";
 import { deleteEventWithPrepTodos, recalcPrepTodosOnEventMove, type PrepTodoDeleteMode } from "../data/prepSync";
 

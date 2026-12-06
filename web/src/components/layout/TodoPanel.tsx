@@ -5,7 +5,7 @@ import { AddTodoForm } from "../todo/AddTodoForm";
 import { TodoFilterTabs, type TodoFilter } from "../todo/TodoFilterTabs";
 import { TodoItem } from "../todo/TodoItem";
 import { RoutineTodayPanel } from "../routine/RoutineTodayPanel";
-import { useCategoryFilter, matchesCategoryFilter } from "../../context/CategoryFilterContext";
+import { useCategoryFilter, matchesCategoryFilter } from "../../context/useCategoryFilter";
 import { useTodos } from "../../hooks/useTodos";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 

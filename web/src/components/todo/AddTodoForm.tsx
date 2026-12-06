@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Category } from "@schedule-app/shared";
-import { useCategoryFilter } from "../../context/CategoryFilterContext";
+import { useCategoryFilter } from "../../context/useCategoryFilter";
 import { useTodos } from "../../hooks/useTodos";
 
 /** TODO-01: 할 일 추가 (제목, 마감일 선택, 분류, 메모). */

@@ -1,5 +1,5 @@
 import type { CategoryFilter } from "@schedule-app/shared";
-import { useCategoryFilter } from "../../context/CategoryFilterContext";
+import { useCategoryFilter } from "../../context/useCategoryFilter";
 
 const TABS: { value: CategoryFilter; label: string }[] = [
   { value: "all", label: "전체" },

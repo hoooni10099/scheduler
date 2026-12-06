@@ -1,20 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { EventDoc, RoutineDoc, SettingsDoc, TodoDoc } from "@schedule-app/shared";
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./useAuth";
 import { subscribeEvents } from "../data/eventsRepo";
 import { subscribeTodos } from "../data/todosRepo";
 import { subscribeRoutineLogs, subscribeRoutines } from "../data/routinesRepo";
 import { DEFAULT_SETTINGS, subscribeSettings } from "../data/settingsRepo";
-
-interface DataContextValue {
-  events: EventDoc[];
-  todos: TodoDoc[];
-  routines: RoutineDoc[];
-  routineLogs: Record<string, Set<string>>;
-  settings: SettingsDoc;
-}
-
-const DataContext = createContext<DataContextValue | null>(null);
+import { DataContext } from "./data-context";
 
 /**
  * Subscribes once per signed-in user to every Firestore collection the app
@@ -65,10 +56,4 @@ export function DataProvider({ children }: { children: ReactNode }) {
       {children}
     </DataContext.Provider>
   );
-}
-
-export function useAppData(): DataContextValue {
-  const ctx = useContext(DataContext);
-  if (!ctx) throw new Error("useAppData must be used within a DataProvider");
-  return ctx;
 }

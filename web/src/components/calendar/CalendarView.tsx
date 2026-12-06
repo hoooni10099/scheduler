@@ -6,7 +6,7 @@ import type { CalendarApi, DateSelectArg, EventClickArg, EventDropArg } from "@f
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { useEffect, useRef } from "react";
 import { getEventDdayBadge, isPastEvent, todayKST, type EventDoc, type TodoDoc } from "@schedule-app/shared";
-import { matchesCategoryFilter, useCategoryFilter } from "../../context/CategoryFilterContext";
+import { matchesCategoryFilter, useCategoryFilter } from "../../context/useCategoryFilter";
 
 export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridDay";
 
