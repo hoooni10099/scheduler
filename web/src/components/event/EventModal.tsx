@@ -69,7 +69,11 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
     if (!title.trim()) return;
     const start = allDay ? kstWallTimeToInstant(date, "00:00") : kstWallTimeToInstant(date, startTime);
     const end = allDay ? kstWallTimeToInstant(endDate, "00:00") : kstWallTimeToInstant(endDate, endTime);
-    if (end <= start) {
+    // `end` is the event's last day (inclusive) for all-day events, so a
+    // single-day event has end === start — that's valid, not an error.
+    // Timed events need a real positive duration, so end must be strictly later.
+    const invalid = allDay ? end < start : end <= start;
+    if (invalid) {
       alert("종료 날짜·시간은 시작보다 나중이어야 해요.");
       return;
     }
