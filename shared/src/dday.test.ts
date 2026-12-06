@@ -58,9 +58,15 @@ describe("getTodoDdayBadge", () => {
 });
 
 describe("isPastEvent / isOverdueTodo", () => {
-  it("flags past events for dimming", () => {
-    expect(isPastEvent({ start: new Date("2026-11-08T15:00:00Z") }, TODAY)).toBe(true);
-    expect(isPastEvent({ start: new Date("2026-11-10T01:00:00Z") }, TODAY)).toBe(false);
+  it("flags past events for dimming, based on their end date", () => {
+    expect(isPastEvent({ end: new Date("2026-11-08T15:00:00Z") }, TODAY)).toBe(true);
+    expect(isPastEvent({ end: new Date("2026-11-10T01:00:00Z") }, TODAY)).toBe(false);
+  });
+
+  it("does not dim a multi-day event that started before today but hasn't ended yet", () => {
+    // Started 2026-11-08, ends 2026-11-11 KST — still ongoing today.
+    const ongoing = { end: new Date("2026-11-10T15:00:00Z") }; // 2026-11-11 00:00 KST
+    expect(isPastEvent(ongoing, TODAY)).toBe(false);
   });
 
   it("flags overdue, undone todos only", () => {

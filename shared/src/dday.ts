@@ -1,4 +1,4 @@
-import { diffInDays, eventDateKST } from "./time";
+import { diffInDays, eventDateKST, toKSTDateString } from "./time";
 
 export type DdayStage = "dday" | "d1" | "d2-3" | "none" | "past";
 
@@ -50,9 +50,13 @@ export function getTodoDdayBadge(dueDate: string | null, todayStr: string): Dday
   return { label: ddayLabel(diff), stage };
 }
 
-/** Whether an event's start date is strictly before today (for 60% opacity dimming). */
-export function isPastEvent(event: { start: Date }, todayStr: string): boolean {
-  return diffInDays(todayStr, eventDateKST(event)) < 0;
+/**
+ * Whether an event is fully over (for 60% opacity dimming) — based on its
+ * last day (`end`), not `start`, so a multi-day event ("1박2일") isn't
+ * dimmed as "past" while it's still ongoing on its later days.
+ */
+export function isPastEvent(event: { end: Date }, todayStr: string): boolean {
+  return diffInDays(todayStr, toKSTDateString(event.end)) < 0;
 }
 
 /** TODO-04: an incomplete todo whose due date has passed. */

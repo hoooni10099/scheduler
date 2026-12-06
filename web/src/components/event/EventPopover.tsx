@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getEventDdayBadge, type EventDoc, type TodoDoc } from "@schedule-app/shared";
+import { getEventDdayBadge, toKSTDateString, weekdayOf, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { Modal } from "../common/Modal";
 import { DdayBadge } from "../common/DdayBadge";
 import { useEvents } from "../../hooks/useEvents";
@@ -7,6 +7,30 @@ import { useToday } from "../../context/useToday";
 import type { PrepTodoDeleteMode } from "../../data/prepSync";
 
 const CATEGORY_LABEL = { personal: "개인", work: "업무" } as const;
+const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
+
+function formatKSTTime(date: Date): string {
+  return new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Seoul" }).format(date);
+}
+
+function formatDateLabel(dateStr: string): string {
+  return `${Number(dateStr.slice(5, 7))}/${Number(dateStr.slice(8, 10))}(${WEEKDAY_LABELS[weekdayOf(dateStr)]})`;
+}
+
+/** 1박2일처럼 여러 날에 걸친 일정도 시작~종료 날짜가 분명히 보이게 포맷한다. */
+function formatEventRange(event: EventDoc): string {
+  const startDate = toKSTDateString(event.start);
+  const endDate = toKSTDateString(event.end);
+  const multiDay = startDate !== endDate;
+
+  if (event.allDay) {
+    return multiDay ? `${formatDateLabel(startDate)} ~ ${formatDateLabel(endDate)} · 종일` : `${formatDateLabel(startDate)} · 종일`;
+  }
+
+  const startLabel = `${formatDateLabel(startDate)} ${formatKSTTime(event.start)}`;
+  const endLabel = multiDay ? `${formatDateLabel(endDate)} ${formatKSTTime(event.end)}` : formatKSTTime(event.end);
+  return `${startLabel} ~ ${endLabel}`;
+}
 
 interface EventPopoverProps {
   event: EventDoc;
@@ -41,7 +65,7 @@ export function EventPopover({ event, linkedPrepTodos, onClose, onEdit }: EventP
           <span className={`mr-2 rounded px-1.5 py-0.5 text-xs ${event.category === "personal" ? "bg-[var(--color-category-personal-bg)] text-[var(--color-category-personal)]" : "bg-[var(--color-category-work-bg)] text-[var(--color-category-work)]"}`}>
             {CATEGORY_LABEL[event.category]}
           </span>
-          {event.allDay ? "종일" : `${event.start.toLocaleString("ko-KR")} ~ ${event.end.toLocaleString("ko-KR")}`}
+          {formatEventRange(event)}
         </p>
 
         {event.memo && <p className="whitespace-pre-wrap text-sm text-gray-700">{event.memo}</p>}

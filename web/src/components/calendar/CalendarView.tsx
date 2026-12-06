@@ -73,7 +73,11 @@ export function CalendarView({
         id: e.id,
         title: e.title,
         start: e.start,
-        end: e.allDay ? new Date(e.start.getTime() + 24 * 60 * 60 * 1000) : e.end,
+        // Stored `end` is the event's last day (inclusive), at KST midnight;
+        // FullCalendar wants an exclusive end, one day after that, for
+        // all-day events — this is what actually draws a multi-day event
+        // ("1박2일") as a continuous bar instead of clamping it to one day.
+        end: e.allDay ? new Date(e.end.getTime() + 24 * 60 * 60 * 1000) : e.end,
         allDay: e.allDay,
         editable: false,
         backgroundColor: CATEGORY_BG[e.category],

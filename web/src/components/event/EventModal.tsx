@@ -41,6 +41,11 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
   const [date, setDate] = useState(() =>
     event ? toKSTDateString(event.start) : (initialDateStr ?? todayKST()),
   );
+  // Stored `end` is inclusive (the event's last day), so a single-day event's
+  // end date equals its start date — matches `date`'s own initializer above.
+  const [endDate, setEndDate] = useState(() =>
+    event ? toKSTDateString(event.end) : (initialDateStr ?? todayKST()),
+  );
   const [allDay, setAllDay] = useState(event?.allDay ?? true);
   const [startTime, setStartTime] = useState(event && !event.allDay ? formatKSTTime(event.start) : "09:00");
   const [endTime, setEndTime] = useState(event && !event.allDay ? formatKSTTime(event.end) : "10:00");
@@ -54,13 +59,23 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
 
   const visibleExisting = linkedPrepTodos.filter((t) => !removedExistingIds.has(t.id));
 
+  /** Keeps endDate from landing before the (possibly just-moved) start date. */
+  function handleDateChange(nextDate: string) {
+    setDate(nextDate);
+    if (endDate < nextDate) setEndDate(nextDate);
+  }
+
   async function handleSave() {
     if (!title.trim()) return;
+    const start = allDay ? kstWallTimeToInstant(date, "00:00") : kstWallTimeToInstant(date, startTime);
+    const end = allDay ? kstWallTimeToInstant(endDate, "00:00") : kstWallTimeToInstant(endDate, endTime);
+    if (end <= start) {
+      alert("종료 날짜·시간은 시작보다 나중이어야 해요.");
+      return;
+    }
+
     setSaving(true);
     try {
-      const start = allDay ? kstWallTimeToInstant(date, "00:00") : kstWallTimeToInstant(date, startTime);
-      const end = allDay ? kstWallTimeToInstant(date, "00:00") : kstWallTimeToInstant(date, endTime);
-
       const input = { title: title.trim(), category, allDay, start, end, memo, trackDday, recurrence: null };
 
       const eventId = event ? event.id : await addEvent(input);
@@ -120,8 +135,21 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
           autoFocus
         />
 
-        <div className="flex items-center gap-3">
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded border border-gray-300 px-2 py-1.5 text-sm" />
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => handleDateChange(e.target.value)}
+            className="rounded border border-gray-300 px-2 py-1.5 text-sm"
+          />
+          <span className="text-gray-400">~</span>
+          <input
+            type="date"
+            value={endDate}
+            min={date}
+            onChange={(e) => setEndDate(e.target.value)}
+            className="rounded border border-gray-300 px-2 py-1.5 text-sm"
+          />
           <label className="flex items-center gap-1.5 text-sm text-gray-600">
             <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
             종일
