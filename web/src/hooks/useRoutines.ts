@@ -1,6 +1,7 @@
-import { currentStreak, nextBestStreak, todayKST, type RoutineDoc } from "@schedule-app/shared";
+import { currentStreak, nextBestStreak, type RoutineDoc } from "@schedule-app/shared";
 import { useAuth } from "../context/useAuth";
 import { useAppData } from "../context/useAppData";
+import { useToday } from "../context/useToday";
 import {
   createRoutine,
   deleteRoutine,
@@ -12,6 +13,7 @@ import {
 export function useRoutines() {
   const { routines, routineLogs } = useAppData();
   const { user } = useAuth();
+  const today = useToday();
   const uid = user?.uid;
 
   function requireUid(): string {
@@ -24,11 +26,11 @@ export function useRoutines() {
   }
 
   function streakFor(routine: RoutineDoc): number {
-    return currentStreak(routine.repeat, doneDatesFor(routine.id), todayKST());
+    return currentStreak(routine.repeat, doneDatesFor(routine.id), today);
   }
 
   function isDoneToday(routineId: string): boolean {
-    return doneDatesFor(routineId).has(todayKST());
+    return doneDatesFor(routineId).has(today);
   }
 
   async function addRoutine(input: RoutineInput): Promise<string> {
@@ -46,7 +48,6 @@ export function useRoutines() {
   /** ROUT-02: check/uncheck today, and roll the best-streak forward if this is a new high. */
   async function toggleToday(routine: RoutineDoc): Promise<void> {
     const id = requireUid();
-    const today = todayKST();
     const current = doneDatesFor(routine.id);
     const willBeDone = !current.has(today);
 

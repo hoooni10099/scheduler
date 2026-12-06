@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { todayKST } from "@schedule-app/shared";
+import { useToday } from "../../context/useToday";
 
 const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -16,9 +17,13 @@ function pad2(n: number): string {
 }
 
 export function MiniCalendar({ onSelectDate }: MiniCalendarProps) {
-  const today = todayKST();
-  const [todayY, todayM] = today.split("-").map(Number);
-  const [cursor, setCursor] = useState({ year: todayY, month: todayM }); // month: 1-12
+  const today = useToday();
+  // Month shown on open; doesn't jump to the new month just because the
+  // date rolled over at midnight while this stayed mounted.
+  const [cursor, setCursor] = useState(() => {
+    const [y, m] = todayKST().split("-").map(Number);
+    return { year: y, month: m }; // month: 1-12
+  });
 
   const firstWeekday = new Date(Date.UTC(cursor.year, cursor.month - 1, 1)).getUTCDay();
   const totalDays = daysInMonth(cursor.year, cursor.month);

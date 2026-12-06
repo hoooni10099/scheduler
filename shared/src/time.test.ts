@@ -3,6 +3,7 @@ import {
   addDaysToDateString,
   diffInDays,
   kstWallTimeToInstant,
+  msUntilNextKSTMidnight,
   startOfWeekMonday,
   toKSTDateString,
   todayKST,
@@ -74,5 +75,27 @@ describe("kstWallTimeToInstant", () => {
   it("rolls over to the correct UTC day for early KST hours", () => {
     // 2026-11-10 03:00 KST == 2026-11-09 18:00 UTC
     expect(kstWallTimeToInstant("2026-11-10", "03:00").toISOString()).toBe("2026-11-09T18:00:00.000Z");
+  });
+});
+
+describe("msUntilNextKSTMidnight", () => {
+  it("returns 1 minute when called at 23:59 KST", () => {
+    // 2026-11-10 23:59:00 KST == 2026-11-10 14:59:00 UTC
+    expect(msUntilNextKSTMidnight(new Date("2026-11-10T14:59:00Z"))).toBe(60_000);
+  });
+
+  it("returns a full day when called exactly at KST midnight", () => {
+    // 2026-11-11 00:00:00 KST == 2026-11-10 15:00:00 UTC
+    expect(msUntilNextKSTMidnight(new Date("2026-11-10T15:00:00Z"))).toBe(24 * 60 * 60 * 1000);
+  });
+
+  it("is independent of the host process timezone", () => {
+    const originalTZ = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      expect(msUntilNextKSTMidnight(new Date("2026-11-10T14:59:00Z"))).toBe(60_000);
+    } finally {
+      process.env.TZ = originalTZ;
+    }
   });
 });

@@ -1,10 +1,12 @@
-import { addDaysToDateString, startOfWeekMonday, todayKST } from "@schedule-app/shared";
+import { addDaysToDateString, startOfWeekMonday } from "@schedule-app/shared";
+import { useToday } from "../../context/useToday";
 
 const WEEKS = 12;
 
 /** ROUT-05: 최근 12주 달력 히트맵. */
 export function RoutineHeatmap({ doneDates }: { doneDates: ReadonlySet<string> }) {
-  const currentWeekStart = startOfWeekMonday(todayKST());
+  const today = useToday();
+  const currentWeekStart = startOfWeekMonday(today);
   const firstWeekStart = addDaysToDateString(currentWeekStart, -(WEEKS - 1) * 7);
 
   const weeks = Array.from({ length: WEEKS }, (_, w) => {

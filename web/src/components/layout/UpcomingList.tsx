@@ -1,5 +1,6 @@
-import { diffInDays, eventDateKST, getEventDdayBadge, todayKST, type EventDoc, type TodoDoc } from "@schedule-app/shared";
+import { diffInDays, eventDateKST, getEventDdayBadge, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { matchesCategoryFilter, useCategoryFilter } from "../../context/useCategoryFilter";
+import { useToday } from "../../context/useToday";
 import { DdayBadge } from "../common/DdayBadge";
 
 interface UpcomingListProps {
@@ -11,7 +12,7 @@ interface UpcomingListProps {
 /** DDAY-03/04, PREP-05: 3일 이내(또는 D-day 추적 켠) 일정 + 준비 진행률. */
 export function UpcomingList({ events, todos, onSelectEvent }: UpcomingListProps) {
   const { filter } = useCategoryFilter();
-  const today = todayKST();
+  const today = useToday();
 
   const items = events
     .filter((e) => matchesCategoryFilter(filter, e.category))

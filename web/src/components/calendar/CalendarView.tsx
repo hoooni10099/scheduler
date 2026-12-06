@@ -5,8 +5,9 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import type { CalendarApi, DateSelectArg, EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { useEffect, useRef } from "react";
-import { getEventDdayBadge, isPastEvent, todayKST, type EventDoc, type TodoDoc } from "@schedule-app/shared";
+import { getEventDdayBadge, isPastEvent, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { matchesCategoryFilter, useCategoryFilter } from "../../context/useCategoryFilter";
+import { useToday } from "../../context/useToday";
 
 export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridDay";
 
@@ -59,7 +60,7 @@ export function CalendarView({
     calendarRef.current?.getApi().changeView(view);
   }, [view]);
 
-  const today = todayKST();
+  const today = useToday();
 
   const eventFcItems = events
     .filter((e) => matchesCategoryFilter(filter, e.category))

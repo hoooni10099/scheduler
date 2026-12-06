@@ -3,7 +3,6 @@ import {
   addDaysToDateString,
   eventDateKST,
   startOfWeekMonday,
-  todayKST,
   weekdayOf,
   type EventDoc,
   type RepeatRule,
@@ -13,6 +12,7 @@ import {
 import { useEvents } from "../hooks/useEvents";
 import { useTodos } from "../hooks/useTodos";
 import { useRoutines } from "../hooks/useRoutines";
+import { useToday } from "../context/useToday";
 
 const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
 const CATEGORY_LABEL = { personal: "개인", work: "업무" } as const;
@@ -36,7 +36,7 @@ export function WeeklyPreviewScreen() {
   const { todos } = useTodos();
   const { routines, doneDatesFor } = useRoutines();
 
-  const today = todayKST();
+  const today = useToday();
   const currentWeekStart = startOfWeekMonday(today);
   const currentWeekEnd = addDaysToDateString(currentWeekStart, 6);
   const nextWeekStart = addDaysToDateString(currentWeekStart, 7);

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { getEventDdayBadge, todayKST, type EventDoc, type TodoDoc } from "@schedule-app/shared";
+import { getEventDdayBadge, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { Modal } from "../common/Modal";
 import { DdayBadge } from "../common/DdayBadge";
 import { useEvents } from "../../hooks/useEvents";
+import { useToday } from "../../context/useToday";
 import type { PrepTodoDeleteMode } from "../../data/prepSync";
 
 const CATEGORY_LABEL = { personal: "개인", work: "업무" } as const;
@@ -18,7 +19,8 @@ export function EventPopover({ event, linkedPrepTodos, onClose, onEdit }: EventP
   const { removeEvent } = useEvents();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  const badge = getEventDdayBadge(event, todayKST());
+  const today = useToday();
+  const badge = getEventDdayBadge(event, today);
   const incompletePrep = linkedPrepTodos.filter((t) => !t.done);
   const doneCount = linkedPrepTodos.length - incompletePrep.length;
 

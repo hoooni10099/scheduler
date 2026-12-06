@@ -77,3 +77,13 @@ export function kstWallTimeToInstant(dateStr: string, timeStr: string): Date {
   const mm = Number(timeParts[1]);
   return new Date(Date.UTC(y, m - 1, d, hh - 9, mm));
 }
+
+/**
+ * Milliseconds from `nowInstant` until the next KST midnight (00:00 KST of
+ * the following calendar day). Used to schedule a "today" refresh so a long
+ * -lived tab picks up the new KST date without a reload.
+ */
+export function msUntilNextKSTMidnight(nowInstant: Date = new Date()): number {
+  const tomorrow = addDaysToDateString(todayKST(nowInstant), 1);
+  return kstWallTimeToInstant(tomorrow, "00:00").getTime() - nowInstant.getTime();
+}

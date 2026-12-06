@@ -1,5 +1,6 @@
-import { getTodoDdayBadge, isOverdueTodo, todayKST, type TodoDoc } from "@schedule-app/shared";
+import { getTodoDdayBadge, isOverdueTodo, type TodoDoc } from "@schedule-app/shared";
 import { DdayBadge, OverdueBadge } from "../common/DdayBadge";
+import { useToday } from "../../context/useToday";
 import { ScheduleTimeButton } from "./ScheduleTimeButton";
 
 const CATEGORY_DOT = {
@@ -21,7 +22,7 @@ function formatScheduledTime(date: Date): string {
 }
 
 export function TodoItem({ todo, linkedEventTitle, onToggleDone, onDelete, onSchedule, onUnschedule }: TodoItemProps) {
-  const today = todayKST();
+  const today = useToday();
   const badge = getTodoDdayBadge(todo.dueDate, today);
   const overdue = isOverdueTodo(todo, today);
   const isScheduled = todo.scheduledStart != null;

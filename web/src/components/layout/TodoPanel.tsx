@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Draggable } from "@fullcalendar/interaction";
-import { addDaysToDateString, startOfWeekMonday, todayKST, type EventDoc, type TodoDoc } from "@schedule-app/shared";
+import { addDaysToDateString, startOfWeekMonday, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { AddTodoForm } from "../todo/AddTodoForm";
 import { TodoFilterTabs, type TodoFilter } from "../todo/TodoFilterTabs";
 import { TodoItem } from "../todo/TodoItem";
 import { RoutineTodayPanel } from "../routine/RoutineTodayPanel";
 import { useCategoryFilter, matchesCategoryFilter } from "../../context/useCategoryFilter";
+import { useToday } from "../../context/useToday";
 import { useTodos } from "../../hooks/useTodos";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 
@@ -38,7 +39,7 @@ export function TodoPanel({ events, mobile }: TodoPanelProps) {
     return () => draggable.destroy();
   }, [isMobile]);
 
-  const today = todayKST();
+  const today = useToday();
   const weekStart = startOfWeekMonday(today);
   const weekEnd = addDaysToDateString(weekStart, 6);
 
