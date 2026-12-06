@@ -7,6 +7,9 @@
 ```
 new_job/
 ├── docs/PRD.md          # 제품 요구사항 문서
+├── docs/golden-rules.md # 코드 규칙 (R1~R7, T) — 규칙의 원문은 여기 한 곳
+├── docs/harness/        # 하네스 설명·기록 (README.md, log.md, events.jsonl)
+├── scripts/harness/     # 규칙 검사기, 작업 종료 게이트, 기록 요약
 ├── shared/              # UI·Firebase에 의존하지 않는 순수 TypeScript
 │   └── src/
 │       ├── types.ts       # Event/Todo/Routine/Settings 등 공용 도메인 타입
@@ -47,20 +50,14 @@ Firestore 보안 규칙 테스트는 에뮬레이터가 필요해 별도 명령�
 cd web && npm run test:rules   # firebase emulators:exec로 Firestore 에뮬레이터를 띄우고 실행
 ```
 
-## KST 규칙
+## 규칙과 하네스
 
-- "오늘"과 날짜 차이 계산은 전부 `shared/src/time.ts`를 거친다. 브라우저의 로컬 타임존에 의존하는 `new Date()`/`Date#getDate()` 등을 날짜 판단에 직접 쓰지 않는다.
-- Firestore 타임스탬프(순간)를 KST 달력 날짜 문자열로 바꿀 때는 `toKSTDateString`/`todayKST` (date-fns-tz `formatInTimeZone` 사용, 호스트 타임존 무관).
-- 폼에 입력된 "YYYY-MM-DD" + "HH:mm"을 KST 기준 순간(Date)으로 바꿀 때는 `kstWallTimeToInstant`.
-- 날짜 문자열끼리의 덧셈/뺄셈(준비 할 일 마감일 역산, 주 경계 등)은 `addDaysToDateString`/`diffInDays`처럼 UTC epoch-day 정수 연산만 쓴다. 날짜만 다루는 계산에 실제 타임존 변환이 끼어들 이유가 없고, 끼어들면 자정 경계에서 깨지기 쉽다.
+코드 규칙(KST 날짜 처리, shared/ 순수성, Firestore 접근 경로 등)은 [docs/golden-rules.md](docs/golden-rules.md)에 ID(R1~R7, T)로 정리돼 있다. 코드를 쓰기 전에 읽는다.
 
-## shared/ 원칙
+- 파일을 고칠 때마다 Hook이 그 파일을 검사한다. `[하네스 Rx]` 메시지가 오면 메시지의 "고치는 법"대로 바로 고친다.
+- 작업을 끝내려 하면 Stop Hook이 전체 검사 + R5 + `npm test`를 돌린다. 실패하면 고친 뒤 다시 끝낸다. 테스트를 지우거나 skip해서 통과시키지 않는다.
+- 기능 하나를 끝내면 `reviewer` 서브에이전트에게 리뷰를 맡기고, "차단" 항목은 고친다.
+- 리뷰에서 같은 지적이 반복되면 golden-rules.md에 규칙으로 추가하고, 가능하면 `scripts/harness/check.mjs`에 검사도 같은 커밋에서 추가한다. 의미 있는 사례는 [docs/harness/log.md](docs/harness/log.md)에 한 줄 남긴다.
+- 수동 확인: `npm run verify` (check + lint + test), 기록 요약: `npm run harness:report`
 
-- `shared/`는 React·Firebase를 **import하지 않는다**. 순수 TypeScript + `date-fns`/`date-fns-tz`만 의존한다. 다음 단계의 `functions/`(Node.js)에서도 그대로 재사용하기 위함이다.
-- `shared/` 각 모듈은 자기 완결적인 계산/조립 함수만 내보낸다 (Firestore 조회, React state 등은 `web/src/data`·`web/src/hooks`의 몫).
-- `shared/`를 고치면 반드시 같은 커밋에서 해당 `*.test.ts`도 갱신한다. 날짜 경계(자정, 월말, 연말, 요일)는 특히 회귀가 쉬우므로 테스트 없이 로직만 바꾸지 않는다.
-
-## 기타
-
-- `web/src/data/*Repo.ts`가 유일한 Firestore 접근 경로다. 컴포넌트·훅에서 `firebase/firestore`를 직접 import하지 않는다.
-- 일정↔준비 할 일처럼 여러 컬렉션에 걸친 조작(`PREP-03/04`)은 `web/src/data/prepSync.ts`에 모은다.
+하네스 구조와 설계 이유는 [docs/harness/README.md](docs/harness/README.md) 참고.

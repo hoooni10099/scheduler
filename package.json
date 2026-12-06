@@ -10,6 +10,10 @@
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w shared --if-present && npm run build -w web",
-    "emulators": "npm run emulators -w web"
+    "emulators": "npm run emulators -w web",
+    "check": "node scripts/harness/check.mjs",
+    "verify": "npm run check && npm run lint && npm test",
+    "harness:gate": "node scripts/harness/stop-gate.mjs --manual",
+    "harness:report": "node scripts/harness/report.mjs"
   }
 }
