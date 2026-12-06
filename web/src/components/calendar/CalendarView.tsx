@@ -5,7 +5,7 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import type { CalendarApi, DateSelectArg, EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { useEffect, useRef } from "react";
-import { getEventDdayBadge, isPastEvent, type EventDoc, type TodoDoc } from "@schedule-app/shared";
+import { getEventDdayBadge, isPastEvent, kstWallTimeToInstant, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { matchesCategoryFilter, useCategoryFilter } from "../../context/useCategoryFilter";
 import { useToday } from "../../context/useToday";
 
@@ -24,6 +24,7 @@ interface CalendarViewProps {
   onTodoResize: (todoId: string, newEnd: Date) => void;
   onToggleTodoDone: (todoId: string, done: boolean) => void;
   onUnscheduleTodo: (todoId: string) => void;
+  onClearTodoDueDate: (todoId: string) => void;
 }
 
 const CATEGORY_BG = {
@@ -46,6 +47,7 @@ export function CalendarView({
   onTodoResize,
   onToggleTodoDone,
   onUnscheduleTodo,
+  onClearTodoDueDate,
 }: CalendarViewProps) {
   const { filter } = useCategoryFilter();
   const calendarRef = useRef<FullCalendar | null>(null);
@@ -81,7 +83,8 @@ export function CalendarView({
       };
     });
 
-  const todoFcItems = todos
+  // BLOCK-01/06: time-blocked todos — a specific start/end, draggable and resizable on the calendar.
+  const scheduledTodoFcItems = todos
     .filter((t) => matchesCategoryFilter(filter, t.category) && t.scheduledStart && t.scheduledEnd)
     .map((t) => ({
       id: `${TODO_FC_ID_PREFIX}${t.id}`,
@@ -95,8 +98,29 @@ export function CalendarView({
       borderColor: CATEGORY_BG[t.category],
       textColor: "#374151",
       classNames: ["todo-chip", "border-dashed"],
-      extendedProps: { kind: "todo" as const, todoId: t.id, done: t.done },
+      extendedProps: { kind: "todo" as const, todoId: t.id, done: t.done, allDayTodo: false },
     }));
+
+  // BLOCK-02/03: due-date-only todos (e.g. dropped on a month-view day cell) —
+  // no specific time, so they render as an all-day chip on their due date.
+  const dueDateTodoFcItems = todos
+    .filter((t) => matchesCategoryFilter(filter, t.category) && t.dueDate != null && !t.scheduledStart)
+    .map((t) => {
+      const start = kstWallTimeToInstant(t.dueDate!, "00:00");
+      return {
+        id: `${TODO_FC_ID_PREFIX}${t.id}`,
+        title: t.title,
+        start,
+        end: new Date(start.getTime() + 24 * 60 * 60 * 1000),
+        allDay: true,
+        editable: false,
+        backgroundColor: "#fff",
+        borderColor: CATEGORY_BG[t.category],
+        textColor: "#374151",
+        classNames: ["todo-chip", "border-dashed"],
+        extendedProps: { kind: "todo" as const, todoId: t.id, done: t.done, allDayTodo: true },
+      };
+    });
 
   return (
     <FullCalendar
@@ -106,7 +130,7 @@ export function CalendarView({
       headerToolbar={false}
       height="100%"
       snapDuration="00:15:00"
-      events={[...eventFcItems, ...todoFcItems]}
+      events={[...eventFcItems, ...scheduledTodoFcItems, ...dueDateTodoFcItems]}
       datesSet={(arg) => onTitleChange(arg.view.title)}
       dateClick={(arg) => onDateClick(arg.dateStr, !arg.allDay)}
       eventClick={(arg: EventClickArg) => {
@@ -133,6 +157,7 @@ export function CalendarView({
         if (arg.event.extendedProps.kind === "todo") {
           const todoId = arg.event.extendedProps.todoId as string;
           const done = arg.event.extendedProps.done as boolean;
+          const allDayTodo = arg.event.extendedProps.allDayTodo as boolean;
           return (
             <div className="flex items-center gap-1 truncate px-0.5 text-xs">
               <input
@@ -147,7 +172,8 @@ export function CalendarView({
                 className="ml-auto text-gray-400"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onUnscheduleTodo(todoId);
+                  if (allDayTodo) onClearTodoDueDate(todoId);
+                  else onUnscheduleTodo(todoId);
                 }}
               >
                 ✕

@@ -70,6 +70,11 @@ export function useTodos() {
     await updateTodo(requireUid(), todoId, { dueDate, scheduledStart: null, scheduledEnd: null });
   }
 
+  /** Removes a due-date-only calendar placement (BLOCK-02's "x") — clears the due date entirely. */
+  async function clearDueDate(todoId: string): Promise<void> {
+    await updateTodo(requireUid(), todoId, { dueDate: null });
+  }
+
   return {
     todos,
     addTodo,
@@ -81,5 +86,6 @@ export function useTodos() {
     resizeScheduled,
     unschedule,
     setDueDateOnly,
+    clearDueDate,
   };
 }

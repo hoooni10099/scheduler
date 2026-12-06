@@ -20,7 +20,8 @@ type ModalState =
 
 export function MainScreen() {
   const { events } = useEvents();
-  const { todos, scheduleOnCalendar, moveScheduled, resizeScheduled, unschedule, setDueDateOnly, toggleDone } = useTodos();
+  const { todos, scheduleOnCalendar, moveScheduled, resizeScheduled, unschedule, setDueDateOnly, clearDueDate, toggleDone } =
+    useTodos();
 
   const [calendarApi, setCalendarApi] = useState<CalendarApi | null>(null);
   const [view, setView] = useState<CalendarViewMode>("dayGridMonth");
@@ -90,6 +91,7 @@ export function MainScreen() {
               onTodoResize={(todoId, newEnd) => void resizeScheduled(todoId, newEnd)}
               onToggleTodoDone={(todoId, done) => void toggleDone(todoId, done)}
               onUnscheduleTodo={(todoId) => void unschedule(todoId)}
+              onClearTodoDueDate={(todoId) => void clearDueDate(todoId)}
             />
           </main>
         )}
