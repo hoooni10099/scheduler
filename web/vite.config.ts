@@ -7,6 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5174,
+    // Without an explicit host, Vite binds whatever the OS resolves bare
+    // "localhost" to — on this machine that landed on IPv6 (`::1`) only,
+    // so any client resolving "localhost"/"127.0.0.1" to IPv4 got connection
+    // refused. Pinning IPv4 loopback explicitly makes this deterministic.
+    host: "127.0.0.1",
   },
   build: {
     // Vite 8 builds with Rolldown; manual chunking is `output.codeSplitting`
