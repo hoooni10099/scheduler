@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthGate } from "./components/auth/AuthGate";
+import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { AuthProvider } from "./context/AuthContext";
 import { CategoryFilterProvider } from "./context/CategoryFilterContext";
 import { DataProvider } from "./context/DataContext";
@@ -11,24 +12,26 @@ import { SettingsScreen } from "./pages/SettingsScreen";
 
 function App() {
   return (
-    <TodayProvider>
-      <AuthProvider>
-        <AuthGate>
-          <CategoryFilterProvider>
-            <DataProvider>
-              <BrowserRouter>
-                <Routes>
-                  <Route path="/" element={<MainScreen />} />
-                  <Route path="/weekly" element={<WeeklyPreviewScreen />} />
-                  <Route path="/routines" element={<RoutineManagerScreen />} />
-                  <Route path="/settings" element={<SettingsScreen />} />
-                </Routes>
-              </BrowserRouter>
-            </DataProvider>
-          </CategoryFilterProvider>
-        </AuthGate>
-      </AuthProvider>
-    </TodayProvider>
+    <ErrorBoundary>
+      <TodayProvider>
+        <AuthProvider>
+          <AuthGate>
+            <CategoryFilterProvider>
+              <DataProvider>
+                <BrowserRouter>
+                  <Routes>
+                    <Route path="/" element={<MainScreen />} />
+                    <Route path="/weekly" element={<WeeklyPreviewScreen />} />
+                    <Route path="/routines" element={<RoutineManagerScreen />} />
+                    <Route path="/settings" element={<SettingsScreen />} />
+                  </Routes>
+                </BrowserRouter>
+              </DataProvider>
+            </CategoryFilterProvider>
+          </AuthGate>
+        </AuthProvider>
+      </TodayProvider>
+    </ErrorBoundary>
   );
 }
 

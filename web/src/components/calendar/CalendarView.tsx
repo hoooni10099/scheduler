@@ -2,7 +2,7 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin, { type DropArg } from "@fullcalendar/interaction";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
-import type { CalendarApi, DateSelectArg, EventApi, EventClickArg, EventDropArg } from "@fullcalendar/core";
+import type { CalendarApi, DateSelectArg, EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { useEffect, useRef } from "react";
 import { getEventDdayBadge, isPastEvent, kstWallTimeToInstant, type EventDoc, type TodoDoc } from "@schedule-app/shared";
@@ -27,17 +27,6 @@ interface CalendarViewProps {
   onClearTodoDueDate: (todoId: string) => void;
   /** CAL-08: drag-moved or resized in week/day view. */
   onEventChange: (eventId: string, newStart: Date, newEnd: Date) => void;
-}
-
-/**
- * Reads an (possibly moved/resized) FullCalendar event back into our stored
- * start/end convention: `end` is inclusive (the last day) for all-day
- * events, one day before FullCalendar's own exclusive end.
- */
-function toStoredEventTimes(fcEvent: EventApi): { start: Date; end: Date } {
-  const start = fcEvent.start!;
-  const end = fcEvent.allDay ? new Date(fcEvent.end!.getTime() - 24 * 60 * 60 * 1000) : fcEvent.end!;
-  return { start, end };
 }
 
 const CATEGORY_BG = {
@@ -168,17 +157,32 @@ export function CalendarView({
       eventDrop={(arg: EventDropArg) => {
         if (arg.event.extendedProps.kind === "todo" && arg.event.start) {
           onTodoMove(arg.event.extendedProps.todoId as string, arg.event.start);
-        } else if (arg.event.extendedProps.kind === "event") {
-          const { start, end } = toStoredEventTimes(arg.event);
-          onEventChange(arg.event.id, start, end);
+        } else if (arg.event.extendedProps.kind === "event" && arg.event.start) {
+          // Dragging an all-day event can momentarily cross into/out of the
+          // time grid's all-day row, and FullCalendar can report `end: null`
+          // for that transient state. Never trust it for a move: preserve
+          // the event's own stored duration and just re-anchor it at the
+          // new start, so a drag can only ever change *when*, never corrupt
+          // the span.
+          const original = events.find((e) => e.id === arg.event.id);
+          if (original) {
+            const durationMs = original.end.getTime() - original.start.getTime();
+            onEventChange(arg.event.id, arg.event.start, new Date(arg.event.start.getTime() + durationMs));
+          }
         }
       }}
       eventResize={(arg: EventResizeDoneArg) => {
         if (arg.event.extendedProps.kind === "todo" && arg.event.end) {
           onTodoResize(arg.event.extendedProps.todoId as string, arg.event.end);
-        } else if (arg.event.extendedProps.kind === "event") {
-          const { start, end } = toStoredEventTimes(arg.event);
-          onEventChange(arg.event.id, start, end);
+        } else if (arg.event.extendedProps.kind === "event" && arg.event.start && arg.event.end) {
+          const original = events.find((e) => e.id === arg.event.id);
+          if (original) {
+            // Stored `end` is inclusive (the last day) for all-day events;
+            // FullCalendar's is exclusive, one day later. Use the event's
+            // own `allDay`, not FullCalendar's — see the eventDrop comment.
+            const end = original.allDay ? new Date(arg.event.end.getTime() - 24 * 60 * 60 * 1000) : arg.event.end;
+            onEventChange(arg.event.id, arg.event.start, end);
+          }
         }
       }}
       eventContent={(arg) => {

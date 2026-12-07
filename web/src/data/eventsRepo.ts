@@ -32,19 +32,33 @@ export function eventsCollection(uid: string): CollectionReference {
   return collection(db, "users", uid, "events");
 }
 
-function fromRecord(id: string, record: EventRecord): EventDoc {
+/**
+ * Returns null for a document missing a usable start/end (e.g. a stray
+ * write that stored `null` for one of them). One such document must never
+ * be allowed to crash the whole app: every screen that renders events calls
+ * date math (toKSTDateString, isPastEvent, ...) that throws on a bad Date,
+ * with no error boundary above it. Filtered out in subscribeEvents instead
+ * of surfacing a broken event.
+ */
+function fromRecord(id: string, record: EventRecord): EventDoc | null {
+  const start = tsToDate(record.start);
+  const end = tsToDate(record.end);
+  if (!start || !end) {
+    console.warn(`events/${id}: missing start or end, skipping`, record);
+    return null;
+  }
   return {
     id,
     title: record.title,
     category: record.category,
     allDay: record.allDay,
-    start: tsToDate(record.start)!,
-    end: tsToDate(record.end)!,
+    start,
+    end,
     memo: record.memo,
     trackDday: record.trackDday,
     recurrence: record.recurrence,
-    createdAt: tsToDate(record.createdAt)!,
-    updatedAt: tsToDate(record.updatedAt)!,
+    createdAt: tsToDate(record.createdAt) ?? start,
+    updatedAt: tsToDate(record.updatedAt) ?? start,
   };
 }
 
@@ -57,7 +71,10 @@ function toPatch(input: Partial<EventInput>): Record<string, unknown> {
 
 export function subscribeEvents(uid: string, onChange: (events: EventDoc[]) => void): Unsubscribe {
   return onSnapshot(eventsCollection(uid), (snapshot) => {
-    onChange(snapshot.docs.map((d) => fromRecord(d.id, d.data() as EventRecord)));
+    const events = snapshot.docs
+      .map((d) => fromRecord(d.id, d.data() as EventRecord))
+      .filter((e): e is EventDoc => e != null);
+    onChange(events);
   });
 }
 
