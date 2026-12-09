@@ -141,6 +141,12 @@ export function CalendarView({
       headerToolbar={false}
       height="100%"
       snapDuration="00:15:00"
+      // Without this, FullCalendar's month view renders a timed (non-all-day)
+      // event as a plain-text "list item" with just a small color dot instead
+      // of a filled block — so a timed event's category color (CAL-06)
+      // effectively disappeared in month view, even though week/day view
+      // (which only ever uses block display) showed it correctly.
+      eventDisplay="block"
       events={[...eventFcItems, ...scheduledTodoFcItems, ...dueDateTodoFcItems]}
       datesSet={(arg) => onTitleChange(arg.view.title)}
       dateClick={(arg) => onDateClick(arg.dateStr, !arg.allDay)}
