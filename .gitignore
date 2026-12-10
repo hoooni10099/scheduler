@@ -21,6 +21,8 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 database-debug.log
+# local emulator data snapshot (npm run emulators persists here across restarts)
+web/.emulator-data/
 
 # editor/OS
 .DS_Store
