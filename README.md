@@ -64,3 +64,18 @@ npm run build          # shared 타입체크 + web 프로덕션 빌드 (web/dist
 ```bash
 npm run lint           # web: oxlint
 ```
+
+## 배포 (실제 웹사이트)
+
+로컬 에뮬레이터 대신 실제 Firebase 프로젝트(`scheduler-a2c56`)에 배포돼 있다 — 터미널 없이 아래 주소로 바로 접속해서 쓸 수 있다:
+
+**https://scheduler-a2c56.web.app**
+
+코드를 바꾼 뒤 다시 배포하려면:
+
+```bash
+npm run build           # web/dist 새로 생성
+cd web && npx firebase deploy --only hosting   # dist를 Hosting에 업로드
+```
+
+Firestore 보안 규칙(`web/firestore.rules`)을 바꿨으면 `--only firestore:rules,hosting`으로 같이 올린다. 처음 배포하는 기기라면 `npx firebase login`으로 한 번 로그인해야 한다 (브라우저로 구글 계정 인증). 실제 프로젝트 설정값은 `web/.env.local`에 있다 (git에는 안 올라감 — 새 기기에서 배포하려면 Firebase 콘솔 > 프로젝트 설정 > 내 앱에서 값을 다시 복사해 채운다).
