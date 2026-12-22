@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w web",
+    "start": "concurrently -n emulators,dev -c yellow,cyan \"npm run emulators -w web\" \"npm run dev -w web\"",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w shared --if-present && npm run build -w web",
@@ -15,5 +16,8 @@
     "verify": "npm run check && npm run lint && npm test",
     "harness:gate": "node scripts/harness/stop-gate.mjs --manual",
     "harness:report": "node scripts/harness/report.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }

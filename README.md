@@ -20,23 +20,29 @@ npm install
 
 ## 개발 서버 실행
 
-1. Firebase 에뮬레이터(Auth + Firestore)를 먼저 띄운다:
+**한 번에 띄우기** (터미널 1개만 쓰면 됨):
+
+```bash
+npm run start
+```
+
+에뮬레이터(Auth+Firestore)와 웹 개발 서버를 한 터미널에서 같이 띄운다. `http://localhost:5174`에서 앱, `http://127.0.0.1:4000`에서 에뮬레이터 UI 확인 가능. 끝낼 때는 그 터미널에서 **`Ctrl+C` 한 번**이면 둘 다 종료되고, 그 시점 데이터(로그인 계정·일정·할 일·루틴)가 `web/.emulator-data/`에 저장된다. 다음에 `npm run start`로 다시 켜면 그대로 돌아온다. (창을 그냥 닫아버리면 저장 안 됨 — 꼭 그 터미널 안에서 `Ctrl+C`.)
+
+**따로 띄우고 싶을 때** (예: 에뮬레이터는 켜둔 채 개발 서버만 재시작하고 싶을 때):
+
+1. 터미널 1:
 
    ```bash
    npm run emulators
    ```
 
-   `http://127.0.0.1:4000`에서 에뮬레이터 UI 확인 가능. `web/src/firebase.ts`가 개발 모드에서 자동으로 이 에뮬레이터에 연결한다.
+   `web/src/firebase.ts`가 개발 모드에서 자동으로 이 에뮬레이터에 연결한다. 데이터 저장 방식은 위와 동일 — `Ctrl+C`로 종료.
 
-   에뮬레이터 데이터는 `web/.emulator-data/`에 자동 저장·복원된다 (로그인 계정, 일정, 할 일, 루틴 전부 포함). **터미널에서 `Ctrl+C`로 종료해야** 그 시점 데이터가 저장되고, 다음 `npm run emulators` 때 그대로 돌아온다 — 터미널 창을 그냥 닫아버리면 그 사이 작업은 저장되지 않는다.
-
-2. 다른 터미널에서 웹 개발 서버를 띄운다:
+2. 터미널 2:
 
    ```bash
    npm run dev
    ```
-
-   `http://localhost:5174`에서 확인.
 
 Google 로그인은 에뮬레이터의 가짜 로그인 화면(Auth Emulator IDP widget)에서 테스트 계정을 추가해 진행하면 된다. 실제 Firebase 프로젝트에 연결하려면 `web/.env.example`을 `web/.env.local`로 복사해 Firebase 콘솔의 웹 앱 설정값을 채우고, `VITE_USE_FIREBASE_EMULATORS=false`로 바꾼다.
 

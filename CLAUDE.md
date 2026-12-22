@@ -37,8 +37,9 @@ new_job/
 
 ```bash
 npm install          # 루트에서 한 번
-npm run dev          # web 개발 서버 (http://localhost:5174)
-npm run emulators    # Firebase Auth+Firestore 에뮬레이터 (Java 필요). 데이터는 web/.emulator-data/에
+npm run start        # 에뮬레이터+개발 서버를 터미널 1개에서 같이 (concurrently). Ctrl+C 한 번으로 둘 다 종료
+npm run dev          # web 개발 서버만 (http://localhost:5174)
+npm run emulators    # Firebase Auth+Firestore 에뮬레이터만 (Java 필요). 데이터는 web/.emulator-data/에
                       # 자동 저장·복원된다 — Ctrl+C로 종료해야 저장되고, 창을 그냥 닫으면 안 저장됨
 npm run lint         # 각 워크스페이스 lint (web: oxlint)
 npm test             # 각 워크스페이스 테스트 (shared: Vitest, web: Vitest+Testing Library)
