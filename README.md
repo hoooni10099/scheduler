@@ -1,6 +1,6 @@
 # 스케줄 관리 웹앱
 
-바이브 코딩(AI와의 대화만으로 기획·구현·배포)으로 만든, 구글 캘린더 스타일의 일정 관리 + D-day 강조 + To-do + 루틴(연속 기록) 웹앱. 자세한 요구사항은 [docs/PRD.md](docs/PRD.md) 참고.
+바이브 코딩(AI와의 대화만으로 기획·구현·배포)으로 만든, 구글 캘린더 스타일의 일정 관리 + D-day 강조 + To-do + 루틴(연속 기록) 웹앱. 자세한 요구사항은 [docs/PRD.md](docs/PRD.md), PRD 범위 밖 추가 기능과 버그 수정 기록은 [CHANGELOG.md](CHANGELOG.md) 참고.
 
 **실제 서비스**: https://scheduler-a2c56.web.app
 
