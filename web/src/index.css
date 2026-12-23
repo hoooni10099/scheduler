@@ -31,3 +31,14 @@ body {
   color: #111827;
   font-family: var(--font-sans);
 }
+
+/*
+ * FullCalendar's day-number link is a flex item inside .fc-daygrid-day-top,
+ * so by default it refuses to shrink below its content's natural width
+ * (flex's min-width:auto) — a long holiday label then overflows the cell
+ * into its neighbor instead of being clipped by our own truncate/overflow.
+ */
+.fc-daygrid-day-number {
+  min-width: 0;
+  width: 100%;
+}

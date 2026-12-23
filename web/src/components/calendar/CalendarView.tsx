@@ -5,7 +5,7 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import type { CalendarApi, DateSelectArg, EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { useEffect, useRef } from "react";
-import { getEventDdayBadge, isPastEvent, kstWallTimeToInstant, type EventDoc, type TodoDoc } from "@schedule-app/shared";
+import { getEventDdayBadge, getHolidayName, isPastEvent, kstWallTimeToInstant, type EventDoc, type TodoDoc } from "@schedule-app/shared";
 import { matchesCategoryFilter, useCategoryFilter } from "../../context/useCategoryFilter";
 import { useToday } from "../../context/useToday";
 
@@ -35,6 +35,13 @@ const CATEGORY_BG = {
 } as const;
 
 const TODO_FC_ID_PREFIX = "todo-";
+
+// FullCalendar builds each day-grid cell's `date` from the browser's local
+// timezone (the same way its own `dateStr` works elsewhere in this file), so
+// reading it back needs the matching local getters, not a KST conversion.
+function dayCellDateStr(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; // harness-allow: R3 mirrors FullCalendar's own local day-grid date, not a KST calendar-date decision
+}
 
 export function CalendarView({
   events,
@@ -141,6 +148,15 @@ export function CalendarView({
       headerToolbar={false}
       height="100%"
       snapDuration="00:15:00"
+      dayCellContent={(arg) => {
+        const holidayName = getHolidayName(dayCellDateStr(arg.date));
+        return (
+          <div className="flex w-full flex-col items-end gap-0.5 overflow-hidden pr-0.5 pt-0.5">
+            <span className={holidayName ? "text-xs font-semibold text-red-600" : "text-xs"}>{arg.dayNumberText}</span>
+            {holidayName && <span className="w-full truncate text-right text-[10px] leading-none text-red-500">{holidayName}</span>}
+          </div>
+        );
+      }}
       // Without this, FullCalendar's month view renders a timed (non-all-day)
       // event as a plain-text "list item" with just a small color dot instead
       // of a filled block — so a timed event's category color (CAL-06)

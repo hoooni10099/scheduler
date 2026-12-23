@@ -1,6 +1,7 @@
 export * from "./types";
 export * from "./time";
 export * from "./dday";
+export * from "./holidays";
 export * from "./ics";
 export * from "./prep";
 export * from "./recurrence";
