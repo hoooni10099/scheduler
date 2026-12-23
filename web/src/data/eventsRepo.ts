@@ -6,10 +6,11 @@ import {
   onSnapshot,
   serverTimestamp,
   updateDoc,
+  writeBatch,
   type CollectionReference,
   type Unsubscribe,
 } from "firebase/firestore";
-import type { EventDoc } from "@schedule-app/shared";
+import type { EventDoc, RecurrenceRule } from "@schedule-app/shared";
 import { db } from "../firebase";
 import { dateToTs, tsToDate } from "./converters";
 
@@ -23,7 +24,8 @@ interface EventRecord {
   end: ReturnType<typeof dateToTs>;
   memo: string;
   trackDday: boolean;
-  recurrence: string | null;
+  recurrence: RecurrenceRule | null;
+  recurrenceId: string | null;
   createdAt: ReturnType<typeof dateToTs>;
   updatedAt: ReturnType<typeof dateToTs>;
 }
@@ -57,6 +59,7 @@ function fromRecord(id: string, record: EventRecord): EventDoc | null {
     memo: record.memo,
     trackDday: record.trackDday,
     recurrence: record.recurrence,
+    recurrenceId: record.recurrenceId ?? null,
     createdAt: tsToDate(record.createdAt) ?? start,
     updatedAt: tsToDate(record.updatedAt) ?? start,
   };
@@ -97,4 +100,16 @@ export async function updateEvent(uid: string, eventId: string, patch: Partial<E
 
 export async function deleteEvent(uid: string, eventId: string): Promise<void> {
   await deleteDoc(doc(eventsCollection(uid), eventId));
+}
+
+/** CAL-09: creates every occurrence of a recurring event as one batch (well under Firestore's 500-op limit — see MAX_RECURRENCE_OCCURRENCES). Returns the created ids in the same order as `occurrences`. */
+export async function createRecurringEvents(uid: string, occurrences: EventInput[]): Promise<string[]> {
+  const batch = writeBatch(db);
+  const now = serverTimestamp();
+  const refs = occurrences.map(() => doc(eventsCollection(uid)));
+  refs.forEach((ref, i) => {
+    batch.set(ref, { ...toPatch(occurrences[i]), createdAt: now, updatedAt: now });
+  });
+  await batch.commit();
+  return refs.map((ref) => ref.id);
 }

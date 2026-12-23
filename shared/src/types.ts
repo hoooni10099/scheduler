@@ -2,6 +2,14 @@ export type Category = "personal" | "work";
 
 export type CategoryFilter = "all" | Category;
 
+export type RecurrenceFreq = "daily" | "weekly" | "monthly";
+
+/** CAL-09: repeat rule for a recurring event. `until` is a KST "YYYY-MM-DD", inclusive. */
+export interface RecurrenceRule {
+  freq: RecurrenceFreq;
+  until: string;
+}
+
 export interface EventDoc {
   id: string;
   title: string;
@@ -11,7 +19,9 @@ export interface EventDoc {
   end: Date;
   memo: string;
   trackDday: boolean;
-  recurrence: string | null;
+  recurrence: RecurrenceRule | null;
+  /** Groups the occurrences generated from one recurring event; null for a non-recurring event. */
+  recurrenceId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

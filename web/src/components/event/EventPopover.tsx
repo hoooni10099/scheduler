@@ -65,6 +65,7 @@ export function EventPopover({ event, linkedPrepTodos, onClose, onEdit }: EventP
           <span className={`mr-2 rounded px-1.5 py-0.5 text-xs ${event.category === "personal" ? "bg-[var(--color-category-personal-bg)] text-[var(--color-category-personal)]" : "bg-[var(--color-category-work-bg)] text-[var(--color-category-work)]"}`}>
             {CATEGORY_LABEL[event.category]}
           </span>
+          {event.recurrenceId && <span className="mr-2 text-xs text-gray-400">↻ 반복 일정</span>}
           {formatEventRange(event)}
         </p>
 

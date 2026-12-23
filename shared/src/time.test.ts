@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addDaysToDateString,
+  addMonthsToDateString,
   diffInDays,
   kstWallTimeToInstant,
   msUntilNextKSTMidnight,
@@ -49,6 +50,21 @@ describe("diffInDays / addDaysToDateString", () => {
   it("returns 0 for the same date and negative for past dates", () => {
     expect(diffInDays("2026-11-03", "2026-11-03")).toBe(0);
     expect(diffInDays("2026-11-03", "2026-11-01")).toBe(-2);
+  });
+});
+
+describe("addMonthsToDateString", () => {
+  it("advances a normal date by whole months", () => {
+    expect(addMonthsToDateString("2026-03-15", 1)).toBe("2026-04-15");
+  });
+
+  it("clamps to the shorter month's last day instead of overflowing", () => {
+    expect(addMonthsToDateString("2026-01-31", 1)).toBe("2026-02-28"); // 2026 is not a leap year
+    expect(addMonthsToDateString("2028-01-31", 1)).toBe("2028-02-29"); // 2028 is a leap year
+  });
+
+  it("rolls over the year boundary", () => {
+    expect(addMonthsToDateString("2026-12-15", 1)).toBe("2027-01-15");
   });
 });
 

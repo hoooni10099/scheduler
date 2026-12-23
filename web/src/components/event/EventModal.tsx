@@ -1,14 +1,17 @@
 import { useState } from "react";
 import {
+  addDaysToDateString,
   computePrepDueDate,
   kstWallTimeToInstant,
   toKSTDateString,
   todayKST,
   type Category,
   type EventDoc,
+  type RecurrenceFreq,
   type TodoDoc,
 } from "@schedule-app/shared";
 import { Modal } from "../common/Modal";
+import { EventRecurrenceFields } from "./EventRecurrenceFields";
 import { PrepTodoList, type DraftPrepTodo } from "./PrepTodoList";
 import { useEvents } from "../../hooks/useEvents";
 import { useTodos } from "../../hooks/useTodos";
@@ -54,15 +57,21 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
   const [trackDday, setTrackDday] = useState(event?.trackDday ?? false);
   const [saving, setSaving] = useState(false);
 
+  // CAL-09: only offered when creating — editing an existing occurrence never touches the series.
+  const [repeatFreq, setRepeatFreq] = useState<RecurrenceFreq | "none">("none");
+  const [repeatUntil, setRepeatUntil] = useState(() => addDaysToDateString(initialDateStr ?? todayKST(), 90));
+  const isNewRecurring = !event && repeatFreq !== "none";
+
   const [prepDrafts, setPrepDrafts] = useState<DraftPrepTodo[]>([]);
   const [removedExistingIds, setRemovedExistingIds] = useState<Set<string>>(new Set());
 
   const visibleExisting = linkedPrepTodos.filter((t) => !removedExistingIds.has(t.id));
 
-  /** Keeps endDate from landing before the (possibly just-moved) start date. */
+  /** Keeps endDate and repeatUntil from landing before the (possibly just-moved) start date. */
   function handleDateChange(nextDate: string) {
     setDate(nextDate);
     if (endDate < nextDate) setEndDate(nextDate);
+    if (repeatUntil < nextDate) setRepeatUntil(nextDate);
   }
 
   async function handleSave() {
@@ -80,28 +89,38 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
 
     setSaving(true);
     try {
-      const input = { title: title.trim(), category, allDay, start, end, memo, trackDday, recurrence: null };
-
-      const eventId = event ? event.id : await addEvent(input);
-      if (event) await editEvent(event.id, input);
+      let eventId: string;
+      if (event) {
+        // Editing an existing occurrence (or a plain event) never touches recurrence/recurrenceId.
+        await editEvent(event.id, { title: title.trim(), category, allDay, start, end, memo, trackDday });
+        eventId = event.id;
+      } else {
+        const recurrence = repeatFreq !== "none" ? { freq: repeatFreq, until: repeatUntil } : null;
+        eventId = await addEvent({ title: title.trim(), category, allDay, start, end, memo, trackDday, recurrence, recurrenceId: null });
+      }
 
       for (const id of removedExistingIds) {
         await removeTodo(id);
       }
-      for (const draft of prepDrafts) {
-        await addTodo({
-          title: draft.title,
-          category,
-          dueDate: computePrepDueDate(date, draft.offsetDays),
-          done: false,
-          priority: "normal",
-          order: 0,
-          memo: "",
-          scheduledStart: null,
-          scheduledEnd: null,
-          linkedEventId: eventId,
-          offsetDays: draft.offsetDays,
-        });
+      // isNewRecurring hides the prep-todo section entirely, so any drafts left over from
+      // before the user picked a repeat frequency must not be saved — they'd otherwise attach
+      // invisibly to just the first occurrence, contradicting the "can't add" message shown.
+      if (!isNewRecurring) {
+        for (const draft of prepDrafts) {
+          await addTodo({
+            title: draft.title,
+            category,
+            dueDate: computePrepDueDate(date, draft.offsetDays),
+            done: false,
+            priority: "normal",
+            order: 0,
+            memo: "",
+            scheduledStart: null,
+            scheduledEnd: null,
+            linkedEventId: eventId,
+            offsetDays: draft.offsetDays,
+          });
+        }
       }
       onClose();
     } finally {
@@ -168,6 +187,11 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
           </div>
         )}
 
+        {!event && (
+          <EventRecurrenceFields startDate={date} freq={repeatFreq} until={repeatUntil} onFreqChange={setRepeatFreq} onUntilChange={setRepeatUntil} />
+        )}
+        {event?.recurrenceId && <p className="text-xs text-gray-400">↻ 반복 일정의 한 회차예요. 수정·삭제는 이 일정에만 적용돼요.</p>}
+
         <div className="flex items-center gap-4 text-sm">
           <label className="flex items-center gap-1.5">
             <input type="radio" name="category" checked={category === "personal"} onChange={() => setCategory("personal")} />
@@ -192,14 +216,18 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
         />
 
         <div className="border-t border-gray-100 pt-3">
-          <PrepTodoList
-            existing={visibleExisting.map((t) => ({ id: t.id, title: t.title, offsetDays: t.offsetDays ?? 0, done: t.done }))}
-            drafts={prepDrafts}
-            onAddDraft={(d) => setPrepDrafts((prev) => [...prev, d])}
-            onRemoveDraft={(key) => setPrepDrafts((prev) => prev.filter((d) => d.key !== key))}
-            onToggleExisting={(id, done) => void toggleDone(id, done)}
-            onRemoveExisting={(id) => setRemovedExistingIds((prev) => new Set(prev).add(id))}
-          />
+          {isNewRecurring ? (
+            <p className="text-xs text-gray-400">반복 일정에는 준비 할 일을 추가할 수 없어요.</p>
+          ) : (
+            <PrepTodoList
+              existing={visibleExisting.map((t) => ({ id: t.id, title: t.title, offsetDays: t.offsetDays ?? 0, done: t.done }))}
+              drafts={prepDrafts}
+              onAddDraft={(d) => setPrepDrafts((prev) => [...prev, d])}
+              onRemoveDraft={(key) => setPrepDrafts((prev) => prev.filter((d) => d.key !== key))}
+              onToggleExisting={(id, done) => void toggleDone(id, done)}
+              onRemoveExisting={(id) => setRemovedExistingIds((prev) => new Set(prev).add(id))}
+            />
+          )}
         </div>
       </div>
     </Modal>

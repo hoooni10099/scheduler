@@ -46,6 +46,20 @@ export function addDaysToDateString(dateStr: string, days: number): string {
   return epochDayToDateString(toEpochDay(dateStr) + days);
 }
 
+/**
+ * Adds (or subtracts, for negative `months`) whole calendar months to a
+ * "YYYY-MM-DD" string. Clamps to the target month's last day instead of
+ * overflowing into the next one (e.g. Jan 31 + 1 month -> Feb 28, not Mar 3).
+ */
+export function addMonthsToDateString(dateStr: string, months: number): string {
+  const { y, m, d } = parseDateString(dateStr);
+  const targetMonthIndex = m - 1 + months; // 0-based; Date.UTC normalizes <0 or >11
+  const lastDayOfTargetMonth = new Date(Date.UTC(y, targetMonthIndex + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(d, lastDayOfTargetMonth);
+  const result = new Date(Date.UTC(y, targetMonthIndex, clampedDay));
+  return `${result.getUTCFullYear()}-${pad2(result.getUTCMonth() + 1)}-${pad2(result.getUTCDate())}`;
+}
+
 /** 0 = Sunday ... 6 = Saturday, for a "YYYY-MM-DD" calendar date. */
 export function weekdayOf(dateStr: string): number {
   const { y, m, d } = parseDateString(dateStr);
