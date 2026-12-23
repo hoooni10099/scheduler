@@ -6,6 +6,13 @@
 
 카카오톡 아침 알림과 Cloud Functions(서버 발송)는 다음 단계에서 추가한다. 이번 범위는 프론트엔드와 Firestore 데이터 계층까지다.
 
+<p align="center">
+  <img src="docs/screenshots/main-calendar.jpg" width="48%" alt="월 뷰: D-day 배지, 카테고리별 색상, 할 일/루틴 패널" />
+  <img src="docs/screenshots/week-view.jpg" width="48%" alt="주 뷰: 시간대별 일정과 종일 할 일" />
+</p>
+
+*(스크린샷은 실제 개인 데이터가 아닌 샘플 데이터입니다.)*
+
 ## 요구 사항
 
 - Node.js 20 이상
