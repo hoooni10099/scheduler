@@ -79,3 +79,21 @@ cd web && npx firebase deploy --only hosting   # dist를 Hosting에 업로드
 ```
 
 Firestore 보안 규칙(`web/firestore.rules`)을 바꿨으면 `--only firestore:rules,hosting`으로 같이 올린다. 처음 배포하는 기기라면 `npx firebase login`으로 한 번 로그인해야 한다 (브라우저로 구글 계정 인증). 실제 프로젝트 설정값은 `web/.env.local`에 있다 (git에는 안 올라감 — 새 기기에서 배포하려면 Firebase 콘솔 > 프로젝트 설정 > 내 앱에서 값을 다시 복사해 채운다).
+
+## 업데이트 및 유지보수
+
+**평소 쓸 때**: 할 것 없음. https://scheduler-a2c56.web.app 접속해서 쓰면 Firestore가 알아서 저장한다.
+
+**기능 추가/버그 수정**:
+1. 로컬 에뮬레이터(`npm run start`)로 테스트 — 실서버 데이터는 건드리지 않는다
+2. `npm run verify` 통과 확인 → 커밋
+3. 위 "배포" 섹션의 명령으로 재배포
+
+**가끔 확인할 것**:
+- Firestore 보안 규칙을 고치면 `firestore:rules`도 같이 배포 (위 참고)
+- [사용량](https://console.firebase.google.com/project/scheduler-a2c56/usage) — Spark(무료) 플랜 한도 내인지. 개인 사용 규모로는 거의 넘지 않는다
+- 백업: 무료 플랜이라 자동 예약 백업은 지원되지 않고, 실수로 지운 데이터는 복구가 안 된다
+
+**다음 단계로 남겨둔 것** (PRD 범위 밖):
+- 카카오톡 아침 알림 / Cloud Functions (`functions/`) — 필요해지면 이어서 작업
+- 커스텀 도메인 연결 — 도메인만 구매하면 Firebase Hosting에 무료로 연결 가능
