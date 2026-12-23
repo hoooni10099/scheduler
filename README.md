@@ -89,6 +89,11 @@ cd web && npx firebase deploy --only hosting   # dist를 Hosting에 업로드
 
 Firestore 보안 규칙(`web/firestore.rules`)을 바꿨으면 `--only firestore:rules,hosting`으로 같이 올린다. 처음 배포하는 기기라면 `npx firebase login`으로 한 번 로그인해야 한다 (브라우저로 구글 계정 인증). 실제 프로젝트 설정값은 `web/.env.local`에 있다 (git에는 안 올라감 — 새 기기에서 배포하려면 Firebase 콘솔 > 프로젝트 설정 > 내 앱에서 값을 다시 복사해 채운다).
 
+**배포했는데 반영이 안 보일 때**:
+1. 강력 새로고침 (Windows/Linux `Ctrl+Shift+R`, Mac `Cmd+Shift+R`) — 브라우저가 이전 버전을 캐시하고 있는 경우가 대부분
+2. 그래도 안 되면 `npx firebase deploy --only hosting` 출력에 에러 없이 끝났는지 확인
+3. 브라우저 개발자 도구 콘솔에 에러가 있는지 확인
+
 ## 업데이트 및 유지보수
 
 **평소 쓸 때**: 할 것 없음. https://scheduler-a2c56.web.app 접속해서 쓰면 Firestore가 알아서 저장한다.
