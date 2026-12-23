@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import { GoogleAuthProvider, onAuthStateChanged, signInWithRedirect, signOut, type User } from "firebase/auth";
 import { useEffect, useState, type ReactNode } from "react";
 import { auth } from "../firebase";
 import { ensureSettingsDoc } from "../data/settingsRepo";
@@ -40,7 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleSessionSignedOut,
     signInWithGoogle: async () => {
       setStaleSessionSignedOut(false);
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      // A popup relies on sessionStorage round-tripping between the opener
+      // and the popup window, which mobile browsers (and iOS home-screen
+      // PWAs especially) often don't support, so this uses a full redirect.
+      await signInWithRedirect(auth, new GoogleAuthProvider());
     },
     signOutUser: async () => {
       await signOut(auth);
