@@ -99,3 +99,7 @@ Firestore 보안 규칙(`web/firestore.rules`)을 바꿨으면 `--only firestore
 **다음 단계로 남겨둔 것** (PRD 범위 밖):
 - 카카오톡 아침 알림 / Cloud Functions (`functions/`) — 필요해지면 이어서 작업
 - 커스텀 도메인 연결 — 도메인만 구매하면 Firebase Hosting에 무료로 연결 가능
+
+## 라이선스
+
+[MIT](LICENSE)
