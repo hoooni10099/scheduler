@@ -9,6 +9,7 @@ import { MainScreen } from "./pages/MainScreen";
 import { WeeklyPreviewScreen } from "./pages/WeeklyPreviewScreen";
 import { RoutineManagerScreen } from "./pages/RoutineManagerScreen";
 import { SettingsScreen } from "./pages/SettingsScreen";
+import { TrashScreen } from "./pages/TrashScreen";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
                     <Route path="/weekly" element={<WeeklyPreviewScreen />} />
                     <Route path="/routines" element={<RoutineManagerScreen />} />
                     <Route path="/settings" element={<SettingsScreen />} />
+                    <Route path="/trash" element={<TrashScreen />} />
                   </Routes>
                 </BrowserRouter>
               </DataProvider>

@@ -26,6 +26,7 @@ interface EventRecord {
   trackDday: boolean;
   recurrence: RecurrenceRule | null;
   recurrenceId: string | null;
+  deletedAt: ReturnType<typeof dateToTs> | null;
   createdAt: ReturnType<typeof dateToTs>;
   updatedAt: ReturnType<typeof dateToTs>;
 }
@@ -60,6 +61,7 @@ function fromRecord(id: string, record: EventRecord): EventDoc | null {
     trackDday: record.trackDday,
     recurrence: record.recurrence,
     recurrenceId: record.recurrenceId ?? null,
+    deletedAt: tsToDate(record.deletedAt) ?? null,
     createdAt: tsToDate(record.createdAt) ?? start,
     updatedAt: tsToDate(record.updatedAt) ?? start,
   };
@@ -98,8 +100,14 @@ export async function updateEvent(uid: string, eventId: string, patch: Partial<E
   });
 }
 
+/** Permanently removes an event document. Used only for purging an already-trashed event. */
 export async function deleteEvent(uid: string, eventId: string): Promise<void> {
   await deleteDoc(doc(eventsCollection(uid), eventId));
+}
+
+/** Restores a trashed event back onto the calendar. */
+export async function restoreEvent(uid: string, eventId: string): Promise<void> {
+  await updateDoc(doc(eventsCollection(uid), eventId), { deletedAt: null, updatedAt: serverTimestamp() });
 }
 
 /** CAL-09: creates every occurrence of a recurring event as one batch (well under Firestore's 500-op limit — see MAX_RECURRENCE_OCCURRENCES). Returns the created ids in the same order as `occurrences`. */

@@ -96,7 +96,7 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
         eventId = event.id;
       } else {
         const recurrence = repeatFreq !== "none" ? { freq: repeatFreq, until: repeatUntil } : null;
-        eventId = await addEvent({ title: title.trim(), category, allDay, start, end, memo, trackDday, recurrence, recurrenceId: null });
+        eventId = await addEvent({ title: title.trim(), category, allDay, start, end, memo, trackDday, recurrence, recurrenceId: null, deletedAt: null });
       }
 
       for (const id of removedExistingIds) {

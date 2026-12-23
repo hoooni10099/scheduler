@@ -58,6 +58,9 @@ export function TopBar({ title, view, onToday, onPrev, onNext, onViewChange }: T
         <Link to="/routines" className="text-sm text-gray-500 hover:text-gray-700">
           루틴
         </Link>
+        <Link to="/trash" className="text-sm text-gray-500 hover:text-gray-700">
+          휴지통
+        </Link>
         <Link to="/settings" aria-label="설정" className="text-gray-400 hover:text-gray-600">
           ⚙
         </Link>

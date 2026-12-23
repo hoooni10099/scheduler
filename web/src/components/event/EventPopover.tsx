@@ -89,7 +89,7 @@ export function EventPopover({ event, linkedPrepTodos, onClose, onEdit }: EventP
         ) : incompletePrep.length > 0 ? (
           <div className="rounded border border-gray-200 p-3 text-sm">
             <p className="mb-2 text-gray-700">
-              이 일정에 연결된 미완료 준비 할 일이 {incompletePrep.length}개 있어요. 어떻게 할까요?
+              이 일정에 연결된 미완료 준비 할 일이 {incompletePrep.length}개 있어요. 어떻게 할까요? (일정은 휴지통으로 이동돼요)
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" onClick={() => setConfirmingDelete(false)} className="rounded border border-gray-300 px-3 py-1.5">
@@ -104,7 +104,8 @@ export function EventPopover({ event, linkedPrepTodos, onClose, onEdit }: EventP
             </div>
           </div>
         ) : (
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <span className="mr-auto text-xs text-gray-400">휴지통으로 이동돼요</span>
             <button type="button" onClick={() => setConfirmingDelete(false)} className="rounded border border-gray-300 px-3 py-1.5 text-sm">
               취소
             </button>

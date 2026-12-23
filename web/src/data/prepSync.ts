@@ -1,4 +1,4 @@
-import { doc, writeBatch } from "firebase/firestore";
+import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { recalcPrepTodosForEventMove } from "@schedule-app/shared";
 import { db } from "../firebase";
 import { eventsCollection } from "./eventsRepo";
@@ -27,11 +27,12 @@ export async function recalcPrepTodosOnEventMove(
 export type PrepTodoDeleteMode = "cascade" | "detach";
 
 /**
- * PREP-04: deletes an event and its linked prep todos according to the
- * chosen mode — "cascade" removes incomplete prep todos along with the
- * event, "detach" turns them into plain todos instead. Completed prep
- * todos are always detached (kept) rather than deleted, as a historical
- * record.
+ * PREP-04: moves an event to the trash (soft-delete, recoverable) and
+ * resolves its linked prep todos according to the chosen mode — "cascade"
+ * removes incomplete prep todos along with the event, "detach" turns them
+ * into plain todos instead. Completed prep todos are always detached (kept)
+ * rather than deleted, as a historical record. The prep-todo resolution
+ * itself is not undone if the event is later restored from the trash.
  */
 export async function deleteEventWithPrepTodos(
   uid: string,
@@ -49,7 +50,7 @@ export async function deleteEventWithPrepTodos(
       batch.update(ref, { linkedEventId: null, offsetDays: null });
     }
   }
-  batch.delete(doc(eventsCollection(uid), eventId));
+  batch.update(doc(eventsCollection(uid), eventId), { deletedAt: serverTimestamp() });
 
   await batch.commit();
 }

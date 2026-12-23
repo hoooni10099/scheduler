@@ -22,6 +22,8 @@ export interface EventDoc {
   recurrence: RecurrenceRule | null;
   /** Groups the occurrences generated from one recurring event; null for a non-recurring event. */
   recurrenceId: string | null;
+  /** Soft-delete timestamp: non-null means the event is in the trash, not actually deleted. */
+  deletedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
