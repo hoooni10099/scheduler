@@ -1,6 +1,8 @@
 # 스케줄 관리 웹앱
 
-구글 캘린더 스타일의 일정 관리 + D-day 강조 + To-do + 루틴(연속 기록) 웹앱. 자세한 요구사항은 [docs/PRD.md](docs/PRD.md) 참고.
+바이브 코딩(AI와의 대화만으로 기획·구현·배포)으로 만든, 구글 캘린더 스타일의 일정 관리 + D-day 강조 + To-do + 루틴(연속 기록) 웹앱. 자세한 요구사항은 [docs/PRD.md](docs/PRD.md) 참고.
+
+**실제 서비스**: https://scheduler-a2c56.web.app
 
 카카오톡 아침 알림과 Cloud Functions(서버 발송)는 다음 단계에서 추가한다. 이번 범위는 프론트엔드와 Firestore 데이터 계층까지다.
 
