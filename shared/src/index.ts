@@ -8,3 +8,4 @@ export * from "./recurrence";
 export * from "./streak";
 export * from "./trash";
 export * from "./briefing";
+export * from "./goals";

@@ -58,6 +58,9 @@ export function TopBar({ title, view, onToday, onPrev, onNext, onViewChange }: T
         <Link to="/routines" className="text-sm text-gray-500 hover:text-gray-700">
           루틴
         </Link>
+        <Link to="/goals" className="text-sm text-gray-500 hover:text-gray-700">
+          목표
+        </Link>
         <Link to="/trash" className="text-sm text-gray-500 hover:text-gray-700">
           휴지통
         </Link>

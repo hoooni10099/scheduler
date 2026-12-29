@@ -31,6 +31,7 @@ interface TodoRecord {
   scheduledEnd: ReturnType<typeof dateToTs> | null;
   linkedEventId: string | null;
   offsetDays: number | null;
+  goalId: string | null;
 }
 
 export function todosCollection(uid: string): CollectionReference {
@@ -52,6 +53,7 @@ function fromRecord(id: string, record: TodoRecord): TodoDoc {
     scheduledEnd: tsToDate(record.scheduledEnd),
     linkedEventId: record.linkedEventId,
     offsetDays: record.offsetDays,
+    goalId: record.goalId ?? null,
   };
 }
 
@@ -95,4 +97,9 @@ export async function deleteTodo(uid: string, todoId: string): Promise<void> {
 export async function getTodosLinkedToEvent(uid: string, eventId: string): Promise<TodoDoc[]> {
   const snapshot = await getDocs(query(todosCollection(uid), where("linkedEventId", "==", eventId)));
   return snapshot.docs.map((d) => fromRecord(d.id, d.data() as TodoRecord));
+}
+
+/** GOAL-01: links (or unlinks, with `goalId: null`) a todo to a goal. */
+export async function setTodoGoal(uid: string, todoId: string, goalId: string | null): Promise<void> {
+  await updateDoc(doc(todosCollection(uid), todoId), { goalId });
 }

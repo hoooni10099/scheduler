@@ -23,7 +23,7 @@ export function RoutineForm({ onDone }: { onDone?: () => void }) {
     const trimmed = title.trim();
     if (!trimmed) return;
     const repeat: RepeatRule = repeatType === "weekdays" ? { type: "weekdays", days } : { type: "timesPerWeek", times };
-    await addRoutine({ title: trimmed, category, repeat, active: true });
+    await addRoutine({ title: trimmed, category, repeat, active: true, goalId: null });
     setTitle("");
     onDone?.();
   }

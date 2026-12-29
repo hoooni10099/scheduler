@@ -23,6 +23,7 @@ interface RoutineRecord {
   active: boolean;
   bestStreak: number;
   createdAt: ReturnType<typeof dateToTs>;
+  goalId: string | null;
 }
 
 export function routinesCollection(uid: string): CollectionReference {
@@ -42,6 +43,7 @@ function fromRecord(id: string, record: RoutineRecord): RoutineDoc {
     active: record.active,
     bestStreak: record.bestStreak,
     createdAt: tsToDate(record.createdAt)!,
+    goalId: record.goalId ?? null,
   };
 }
 
@@ -70,6 +72,11 @@ export async function updateRoutine(
 
 export async function deleteRoutine(uid: string, routineId: string): Promise<void> {
   await deleteDoc(doc(routinesCollection(uid), routineId));
+}
+
+/** GOAL-01: links (or unlinks, with `goalId: null`) a routine to a goal. */
+export async function setRoutineGoal(uid: string, routineId: string, goalId: string | null): Promise<void> {
+  await updateDoc(doc(routinesCollection(uid), routineId), { goalId });
 }
 
 /** Subscribes to every logged date (YYYY-MM-DD doc id) for a routine. */

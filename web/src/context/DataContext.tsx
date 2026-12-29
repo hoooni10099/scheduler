@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { EventDoc, RoutineDoc, SettingsDoc, TodoDoc } from "@schedule-app/shared";
+import type { EventDoc, GoalDoc, RoutineDoc, SettingsDoc, TodoDoc } from "@schedule-app/shared";
 import { useAuth } from "./useAuth";
 import { subscribeEvents } from "../data/eventsRepo";
 import { subscribeTodos } from "../data/todosRepo";
 import { subscribeRoutineLogs, subscribeRoutines } from "../data/routinesRepo";
+import { subscribeGoals } from "../data/goalsRepo";
 import { DEFAULT_SETTINGS, subscribeSettings } from "../data/settingsRepo";
 import { DataContext } from "./data-context";
 
@@ -21,6 +22,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [routines, setRoutines] = useState<RoutineDoc[]>([]);
   const [routineLogs, setRoutineLogs] = useState<Record<string, Set<string>>>({});
   const [settings, setSettings] = useState<SettingsDoc>(DEFAULT_SETTINGS);
+  const [goals, setGoals] = useState<GoalDoc[]>([]);
 
   useEffect(() => {
     if (!uid) {
@@ -29,6 +31,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setRoutines([]);
       setRoutineLogs({});
       setSettings(DEFAULT_SETTINGS);
+      setGoals([]);
       return;
     }
     const unsubscribers = [
@@ -36,6 +39,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       subscribeTodos(uid, setTodos),
       subscribeRoutines(uid, setRoutines),
       subscribeSettings(uid, setSettings),
+      subscribeGoals(uid, setGoals),
     ];
     return () => unsubscribers.forEach((unsub) => unsub());
   }, [uid]);
@@ -52,7 +56,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [uid, routines.map((r) => r.id).join(",")]);
 
   return (
-    <DataContext.Provider value={{ events, todos, routines, routineLogs, settings }}>
+    <DataContext.Provider value={{ events, todos, routines, routineLogs, settings, goals }}>
       {children}
     </DataContext.Provider>
   );

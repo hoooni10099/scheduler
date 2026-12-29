@@ -44,6 +44,8 @@ export interface TodoDoc {
   scheduledEnd: Date | null;
   linkedEventId: string | null;
   offsetDays: number | null;
+  /** GOAL-01: the goal (of any period) this todo counts toward, if any. */
+  goalId: string | null;
 }
 
 export type RepeatRule =
@@ -58,6 +60,34 @@ export interface RoutineDoc {
   active: boolean;
   bestStreak: number;
   createdAt: Date;
+  /** GOAL-01: the goal (of any period) this routine counts toward, if any. */
+  goalId: string | null;
+}
+
+export type GoalPeriod = "year" | "month" | "week" | "day";
+
+export type GoalStatus = "active" | "completed" | "archived";
+
+/**
+ * GOAL-01: a goal for a year ("2026"), month ("2026-03"), week (the Monday
+ * "2026-03-09"), or day ("2026-03-09"). `parentGoalId` links it to a goal one
+ * level up (year -> month -> week -> day), skipping levels is fine. Progress
+ * isn't stored — see shared/src/goals.ts — so this doc only holds what a
+ * goal *is*, not how far along it is.
+ */
+export interface GoalDoc {
+  id: string;
+  title: string;
+  period: GoalPeriod;
+  periodKey: string;
+  category: Category;
+  parentGoalId: string | null;
+  memo: string;
+  status: GoalStatus;
+  /** 0-100, used only when the goal has no linked todos/routines/child goals. */
+  manualProgress: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface SettingsDoc {

@@ -142,6 +142,21 @@ To-do 패널의 할 일을 캘린더에 끌어 놓아 언제 할지 정한다. �
 | ROUT-06 | 아침 브리핑에 "오늘의 루틴" 섹션 추가, 주간 미리보기에 루틴별 달성 횟수 | P1 |
 | ROUT-07 | 루틴 일시 중지(기록은 보존) 및 보관 | P2 |
 
+### 3.9 목표 관리 (연간·월간·주간·일간)
+
+연간·월간·주간·일간 목표를 계층으로 만들고, 기존 할 일·루틴과 연결해서 진행률을 자동으로 계산한다. D-day와 같은 원칙으로 진행률은 저장하지 않고 화면에서 계산한다.
+
+| ID | 요구사항 | 우선순위 |
+| --- | --- | --- |
+| GOAL-01 | 목표 생성: 제목, 기간(연/월/주/일), 분류, 메모, 상위 목표(선택, 단계 건너뛰기 가능) | P0 |
+| GOAL-02 | 목표에 기존 할 일·루틴 연결/해제, 목표 화면에서 새 할 일 바로 추가 | P0 |
+| GOAL-03 | 진행률 자동 계산: 연결된 할 일 완료율·루틴 수행율·하위 목표 진행률 중 있는 것만 평균, 아무것도 없으면 수동 입력값 사용 | P0 |
+| GOAL-04 | 목표 화면: 연→월→주→일 드릴다운(브레드크럼), 각 단계에서 목표 카드(진행률 막대) 목록과 상세 | P0 |
+| GOAL-05 | 목표 삭제 시 연결된 할 일·루틴·하위 목표는 삭제하지 않고 연결만 해제 | P0 |
+| GOAL-06 | 메인 화면·주간 미리보기에 관련 목표 진행률 위젯 노출 | P1 |
+| GOAL-07 | 아침 브리핑에 오늘·이번 주 목표 진행 상황 포함 (6장, 카카오톡 연동 이후) | P1 |
+| GOAL-08 | 목표 기간 대비 경과 시간 비교(페이스), 목표 템플릿, 미완료 목표 다음 기간으로 이월 | P2 |
+
 ## 4. 화면 구성과 UI 가이드
 
 메인 화면은 구글 캘린더와 같은 3단 구조(상단 바, 왼쪽 사이드바, 가운데 캘린더)에 오른쪽 To-do 패널을 더한다.
@@ -218,6 +233,7 @@ To-do 패널의 할 일을 캘린더에 끌어 놓아 언제 할지 정한다. �
 | scheduledEnd | timestamp \| null | 배치 종료 시각, 기본 시작 + 60분 |
 | linkedEventId | string \| null | 연결된 일정 id (3.6 준비 할 일) |
 | offsetDays | number \| null | D-N의 N. dueDate = 일정 시작일 − N일 |
+| goalId | string \| null | 연결된 목표 id (3.9) |
 
 **Settings** — `users/{uid}` 문서
 
@@ -252,8 +268,23 @@ To-do 패널의 할 일을 캘린더에 끌어 놓아 언제 할지 정한다. �
 | active | boolean | 진행 중 여부 |
 | bestStreak | number | 최고 연속 기록 (체크할 때 갱신) |
 | createdAt | timestamp |  |
+| goalId | string \| null | 연결된 목표 id (3.9) |
 
 **RoutineLog** — `users/{uid}/routines/{routineId}/logs/{YYYY-MM-DD}` : doneAt. 문서가 있으면 그날 수행. 현재 연속 기록은 로그로 계산하고 저장하지 않는다.
+
+**Goal** — `users/{uid}/goals/{goalId}` (3.9)
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| title | string | 목표 제목 (필수) |
+| period | 'year' \| 'month' \| 'week' \| 'day' | 목표 기간 단위 |
+| periodKey | string | 연 'YYYY', 월 'YYYY-MM', 주(월요일 날짜) \| 일 'YYYY-MM-DD' |
+| category | 'personal' \| 'work' | 분류 |
+| parentGoalId | string \| null | 상위 목표 id (단계 건너뛰기 가능) |
+| memo | string | 메모 |
+| status | 'active' \| 'completed' \| 'archived' | 상태 |
+| manualProgress | number | 0~100, 연결된 할 일·루틴·하위 목표가 하나도 없을 때만 사용 |
+| createdAt, updatedAt | timestamp |  |
 
 **NotificationLog** — `users/{uid}/notificationLogs/{date}` : sentAt, status('sent' | 'failed' | 'skipped'), error, eventCount, todoCount
 

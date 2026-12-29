@@ -8,6 +8,7 @@ import { TodayProvider } from "./context/TodayContext";
 import { MainScreen } from "./pages/MainScreen";
 import { WeeklyPreviewScreen } from "./pages/WeeklyPreviewScreen";
 import { RoutineManagerScreen } from "./pages/RoutineManagerScreen";
+import { GoalsScreen } from "./pages/GoalsScreen";
 import { SettingsScreen } from "./pages/SettingsScreen";
 import { TrashScreen } from "./pages/TrashScreen";
 
@@ -24,6 +25,7 @@ function App() {
                     <Route path="/" element={<MainScreen />} />
                     <Route path="/weekly" element={<WeeklyPreviewScreen />} />
                     <Route path="/routines" element={<RoutineManagerScreen />} />
+                    <Route path="/goals" element={<GoalsScreen />} />
                     <Route path="/settings" element={<SettingsScreen />} />
                     <Route path="/trash" element={<TrashScreen />} />
                   </Routes>

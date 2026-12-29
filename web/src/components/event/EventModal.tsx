@@ -119,6 +119,7 @@ export function EventModal({ onClose, event, linkedPrepTodos = [], initialDateSt
             scheduledEnd: null,
             linkedEventId: eventId,
             offsetDays: draft.offsetDays,
+            goalId: null,
           });
         }
       }

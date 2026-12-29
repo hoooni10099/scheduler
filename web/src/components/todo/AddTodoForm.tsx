@@ -29,6 +29,7 @@ export function AddTodoForm() {
       scheduledEnd: null,
       linkedEventId: null,
       offsetDays: null,
+      goalId: null,
     });
     setTitle("");
     setDueDate("");
